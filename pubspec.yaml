@@ -1,0 +1,21 @@
+name: food_scanner
+description: "Scan packaged food, see what's in it, and understand why it scores the way it does."
+publish_to: 'none'
+
+version: 0.0.1+1
+
+environment:
+  sdk: ^3.8.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
