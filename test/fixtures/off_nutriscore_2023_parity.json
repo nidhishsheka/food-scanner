@@ -1,0 +1,1886 @@
+{
+  "source": "openfoodfacts/openfoodfacts-server tests/unit/expected_test_results/nutriscore",
+  "commit": "d2a31ff882f95976908816da53294f958bd8ed6a",
+  "cases": [
+    {
+      "name": "beverage-with-80-percent-milk",
+      "category": {
+        "beverage": true,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": false,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 3378,
+        "fat_g": 10,
+        "saturated_fat_g": 5,
+        "carbohydrates_g": 23.952,
+        "sugars_g": 20,
+        "salt_g": 0,
+        "fiber_g": 2,
+        "proteins_g": 5,
+        "fruits_vegetables_legumes_percent": 0,
+        "non_nutritive_sweeteners": 0
+      },
+      "expected": {
+        "score": 17,
+        "grade": "e",
+        "count_proteins": true,
+        "points": {
+          "energy": 10,
+          "sugars": 10,
+          "saturated_fat": 4,
+          "salt": 0,
+          "non_nutritive_sweeteners": 0,
+          "proteins": 7,
+          "fiber": 0,
+          "fruits_vegetables_legumes": 0
+        }
+      }
+    },
+    {
+      "name": "breakfast-cereals",
+      "category": {
+        "beverage": false,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": false,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 2450,
+        "fat_g": 100,
+        "saturated_fat_g": 1.03,
+        "carbohydrates_g": null,
+        "sugars_g": 31,
+        "salt_g": 0.5525,
+        "fiber_g": 6.9,
+        "proteins_g": 10.3,
+        "fruits_vegetables_legumes_percent": null,
+        "non_nutritive_sweeteners": null
+      },
+      "expected": {
+        "score": 14,
+        "grade": "d",
+        "count_proteins": false,
+        "points": {
+          "energy": 7,
+          "sugars": 8,
+          "saturated_fat": 1,
+          "salt": 2,
+          "fiber": 4,
+          "fruits_vegetables_legumes": 0
+        }
+      }
+    },
+    {
+      "name": "cocoa-and-chocolate-powders",
+      "category": {
+        "beverage": false,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": false,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 287,
+        "fat_g": 0,
+        "saturated_fat_g": 1.1,
+        "carbohydrates_g": null,
+        "sugars_g": 6.3,
+        "salt_g": 0.1125,
+        "fiber_g": 1.9,
+        "proteins_g": 3.8,
+        "fruits_vegetables_legumes_percent": null,
+        "non_nutritive_sweeteners": null
+      },
+      "expected": {
+        "score": 1,
+        "grade": "b",
+        "count_proteins": true,
+        "points": {
+          "energy": 0,
+          "sugars": 1,
+          "saturated_fat": 1,
+          "salt": 0,
+          "proteins": 1,
+          "fiber": 0,
+          "fruits_vegetables_legumes": 0
+        }
+      }
+    },
+    {
+      "name": "colza-oil",
+      "category": {
+        "beverage": false,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": true,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 3760,
+        "fat_g": 100,
+        "saturated_fat_g": 7,
+        "carbohydrates_g": null,
+        "sugars_g": 0,
+        "salt_g": 0,
+        "fiber_g": 0,
+        "proteins_g": 0,
+        "fruits_vegetables_legumes_percent": null,
+        "non_nutritive_sweeteners": null
+      },
+      "expected": {
+        "score": 2,
+        "grade": "b",
+        "count_proteins": true,
+        "points": {
+          "energy_from_saturated_fat": 2,
+          "sugars": 0,
+          "saturated_fat_ratio": 0,
+          "salt": 0,
+          "proteins": 0,
+          "fiber": 0,
+          "fruits_vegetables_legumes": 0
+        }
+      }
+    },
+    {
+      "name": "cookies-with-only-prepared-nutrition-data",
+      "category": {
+        "beverage": false,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": false,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 3460,
+        "fat_g": 90,
+        "saturated_fat_g": 15,
+        "carbohydrates_g": null,
+        "sugars_g": 0,
+        "salt_g": 0,
+        "fiber_g": 0,
+        "proteins_g": 0,
+        "fruits_vegetables_legumes_percent": null,
+        "non_nutritive_sweeteners": null
+      },
+      "expected": {
+        "score": 20,
+        "grade": "e",
+        "count_proteins": false,
+        "points": {
+          "energy": 10,
+          "sugars": 0,
+          "saturated_fat": 10,
+          "salt": 0,
+          "fiber": 0,
+          "fruits_vegetables_legumes": 0
+        }
+      }
+    },
+    {
+      "name": "cookies",
+      "category": {
+        "beverage": false,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": false,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 3460,
+        "fat_g": 90,
+        "saturated_fat_g": 15,
+        "carbohydrates_g": null,
+        "sugars_g": 0,
+        "salt_g": 0,
+        "fiber_g": 0,
+        "proteins_g": 0,
+        "fruits_vegetables_legumes_percent": null,
+        "non_nutritive_sweeteners": null
+      },
+      "expected": {
+        "score": 20,
+        "grade": "e",
+        "count_proteins": false,
+        "points": {
+          "energy": 10,
+          "sugars": 0,
+          "saturated_fat": 10,
+          "salt": 0,
+          "fiber": 0,
+          "fruits_vegetables_legumes": 0
+        }
+      }
+    },
+    {
+      "name": "dairy-drink-with-80-percent-milk",
+      "category": {
+        "beverage": true,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": false,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 3378,
+        "fat_g": 10,
+        "saturated_fat_g": 5,
+        "carbohydrates_g": 23.952,
+        "sugars_g": 10,
+        "salt_g": 0,
+        "fiber_g": 2,
+        "proteins_g": 5,
+        "fruits_vegetables_legumes_percent": 0,
+        "non_nutritive_sweeteners": 0
+      },
+      "expected": {
+        "score": 15,
+        "grade": "e",
+        "count_proteins": true,
+        "points": {
+          "energy": 10,
+          "sugars": 8,
+          "saturated_fat": 4,
+          "salt": 0,
+          "non_nutritive_sweeteners": 0,
+          "proteins": 7,
+          "fiber": 0,
+          "fruits_vegetables_legumes": 0
+        }
+      }
+    },
+    {
+      "name": "dairy-drink-with-less-than-80-percent-milk",
+      "category": {
+        "beverage": true,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": false,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 3378,
+        "fat_g": 10,
+        "saturated_fat_g": 5,
+        "carbohydrates_g": 14.471,
+        "sugars_g": 20,
+        "salt_g": 0,
+        "fiber_g": 2,
+        "proteins_g": 5,
+        "fruits_vegetables_legumes_percent": 0,
+        "non_nutritive_sweeteners": 0
+      },
+      "expected": {
+        "score": 17,
+        "grade": "e",
+        "count_proteins": true,
+        "points": {
+          "energy": 10,
+          "sugars": 10,
+          "saturated_fat": 4,
+          "salt": 0,
+          "non_nutritive_sweeteners": 0,
+          "proteins": 7,
+          "fiber": 0,
+          "fruits_vegetables_legumes": 0
+        }
+      }
+    },
+    {
+      "name": "dairy-drinks-without-milk",
+      "category": {
+        "beverage": true,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": false,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 3378,
+        "fat_g": 10,
+        "saturated_fat_g": 5,
+        "carbohydrates_g": 4.99,
+        "sugars_g": 10,
+        "salt_g": 0,
+        "fiber_g": 2,
+        "proteins_g": 5,
+        "fruits_vegetables_legumes_percent": 0,
+        "non_nutritive_sweeteners": 0
+      },
+      "expected": {
+        "score": 15,
+        "grade": "e",
+        "count_proteins": true,
+        "points": {
+          "energy": 10,
+          "sugars": 8,
+          "saturated_fat": 4,
+          "salt": 0,
+          "non_nutritive_sweeteners": 0,
+          "proteins": 7,
+          "fiber": 0,
+          "fruits_vegetables_legumes": 0
+        }
+      }
+    },
+    {
+      "name": "en-apple-estimated-nutrients",
+      "category": {
+        "beverage": false,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": false,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 207,
+        "fat_g": 0.13,
+        "saturated_fat_g": 0.021,
+        "carbohydrates_g": 10.7,
+        "sugars_g": 10.1,
+        "salt_g": 0,
+        "fiber_g": 1.3,
+        "proteins_g": 0.27,
+        "fruits_vegetables_legumes_percent": 100,
+        "non_nutritive_sweeteners": null
+      },
+      "expected": {
+        "score": -2,
+        "grade": "a",
+        "count_proteins": true,
+        "points": {
+          "energy": 0,
+          "sugars": 3,
+          "saturated_fat": 0,
+          "salt": 0,
+          "proteins": 0,
+          "fiber": 0,
+          "fruits_vegetables_legumes": 5
+        }
+      }
+    },
+    {
+      "name": "en-avocado-oil",
+      "category": {
+        "beverage": false,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": true,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 3448,
+        "fat_g": 91.6,
+        "saturated_fat_g": 16.4,
+        "carbohydrates_g": 0.83,
+        "sugars_g": 0,
+        "salt_g": 0,
+        "fiber_g": 0,
+        "proteins_g": 0,
+        "fruits_vegetables_legumes_percent": 100,
+        "non_nutritive_sweeteners": null
+      },
+      "expected": {
+        "score": 2,
+        "grade": "b",
+        "count_proteins": false,
+        "points": {
+          "energy_from_saturated_fat": 5,
+          "sugars": 0,
+          "saturated_fat_ratio": 2,
+          "salt": 0,
+          "fiber": 0,
+          "fruits_vegetables_legumes": 5
+        }
+      }
+    },
+    {
+      "name": "en-beverage-preparation-flavored-syrup",
+      "category": {
+        "beverage": true,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": false,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 82,
+        "fat_g": 0,
+        "saturated_fat_g": 0,
+        "carbohydrates_g": null,
+        "sugars_g": 4.5,
+        "salt_g": 0.025,
+        "fiber_g": null,
+        "proteins_g": 0,
+        "fruits_vegetables_legumes_percent": null,
+        "non_nutritive_sweeteners": 1
+      },
+      "expected": {
+        "score": 8,
+        "grade": "d",
+        "count_proteins": true,
+        "points": {
+          "energy": 1,
+          "sugars": 3,
+          "saturated_fat": 0,
+          "salt": 0,
+          "non_nutritive_sweeteners": 4,
+          "proteins": 0,
+          "fiber": 0,
+          "fruits_vegetables_legumes": 0
+        }
+      }
+    },
+    {
+      "name": "en-cherry-tomatoes",
+      "category": {
+        "beverage": false,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": false,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 81,
+        "fat_g": 0.26,
+        "saturated_fat_g": 0.056,
+        "carbohydrates_g": 5.62,
+        "sugars_g": 2.48,
+        "salt_g": 0,
+        "fiber_g": 1.2,
+        "proteins_g": 0.86,
+        "fruits_vegetables_legumes_percent": 100,
+        "non_nutritive_sweeteners": null
+      },
+      "expected": {
+        "score": -5,
+        "grade": "a",
+        "count_proteins": true,
+        "points": {
+          "energy": 0,
+          "sugars": 0,
+          "saturated_fat": 0,
+          "salt": 0,
+          "proteins": 0,
+          "fiber": 0,
+          "fruits_vegetables_legumes": 5
+        }
+      }
+    },
+    {
+      "name": "en-coconut-water",
+      "category": {
+        "beverage": true,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": false,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 82,
+        "fat_g": 0,
+        "saturated_fat_g": 0,
+        "carbohydrates_g": 3.33,
+        "sugars_g": 3.5,
+        "salt_g": 0.025,
+        "fiber_g": 0.25,
+        "proteins_g": 0,
+        "fruits_vegetables_legumes_percent": 0,
+        "non_nutritive_sweeteners": 0
+      },
+      "expected": {
+        "score": 3,
+        "grade": "c",
+        "count_proteins": true,
+        "points": {
+          "energy": 1,
+          "sugars": 2,
+          "saturated_fat": 0,
+          "salt": 0,
+          "non_nutritive_sweeteners": 0,
+          "proteins": 0,
+          "fiber": 0,
+          "fruits_vegetables_legumes": 0
+        }
+      }
+    },
+    {
+      "name": "en-dill",
+      "category": {
+        "beverage": false,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": false,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 202,
+        "fat_g": 1.1,
+        "saturated_fat_g": 0.27,
+        "carbohydrates_g": 3.9,
+        "sugars_g": 1.2,
+        "salt_g": 0.15,
+        "fiber_g": 3.5,
+        "proteins_g": 3.93,
+        "fruits_vegetables_legumes_percent": 100,
+        "non_nutritive_sweeteners": null
+      },
+      "expected": {
+        "score": -7,
+        "grade": "a",
+        "count_proteins": true,
+        "points": {
+          "energy": 0,
+          "sugars": 0,
+          "saturated_fat": 0,
+          "salt": 0,
+          "proteins": 1,
+          "fiber": 1,
+          "fruits_vegetables_legumes": 5
+        }
+      }
+    },
+    {
+      "name": "en-milk",
+      "category": {
+        "beverage": true,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": false,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 195,
+        "fat_g": 1.6,
+        "saturated_fat_g": 1,
+        "carbohydrates_g": null,
+        "sugars_g": 4.8,
+        "salt_g": 0.1,
+        "fiber_g": null,
+        "proteins_g": 3.3,
+        "fruits_vegetables_legumes_percent": null,
+        "non_nutritive_sweeteners": null
+      },
+      "expected": {
+        "score": -1,
+        "grade": "b",
+        "count_proteins": true,
+        "points": {
+          "energy": 3,
+          "sugars": 3,
+          "saturated_fat": 0,
+          "salt": 0,
+          "non_nutritive_sweeteners": 0,
+          "proteins": 7,
+          "fiber": 0,
+          "fruits_vegetables_legumes": 0
+        }
+      }
+    },
+    {
+      "name": "en-olive-oil-no-ingredients",
+      "category": {
+        "beverage": false,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": true,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 3367,
+        "fat_g": 91,
+        "saturated_fat_g": 17,
+        "carbohydrates_g": null,
+        "sugars_g": 0,
+        "salt_g": 0,
+        "fiber_g": 0,
+        "proteins_g": 0,
+        "fruits_vegetables_legumes_percent": 100,
+        "non_nutritive_sweeteners": null
+      },
+      "expected": {
+        "score": 2,
+        "grade": "b",
+        "count_proteins": false,
+        "points": {
+          "energy_from_saturated_fat": 5,
+          "sugars": 0,
+          "saturated_fat_ratio": 2,
+          "salt": 0,
+          "fiber": 0,
+          "fruits_vegetables_legumes": 5
+        }
+      }
+    },
+    {
+      "name": "en-olive-oil-unrecognized-ingredients",
+      "category": {
+        "beverage": false,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": true,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 3367,
+        "fat_g": 91,
+        "saturated_fat_g": 17,
+        "carbohydrates_g": null,
+        "sugars_g": 0,
+        "salt_g": 0,
+        "fiber_g": 0,
+        "proteins_g": 0,
+        "fruits_vegetables_legumes_percent": 100,
+        "non_nutritive_sweeteners": null
+      },
+      "expected": {
+        "score": 2,
+        "grade": "b",
+        "count_proteins": false,
+        "points": {
+          "energy_from_saturated_fat": 5,
+          "sugars": 0,
+          "saturated_fat_ratio": 2,
+          "salt": 0,
+          "fiber": 0,
+          "fruits_vegetables_legumes": 5
+        }
+      }
+    },
+    {
+      "name": "en-olive-oil",
+      "category": {
+        "beverage": false,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": true,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 3367,
+        "fat_g": 91,
+        "saturated_fat_g": 17,
+        "carbohydrates_g": 0,
+        "sugars_g": 0,
+        "salt_g": 0,
+        "fiber_g": 0,
+        "proteins_g": 0,
+        "fruits_vegetables_legumes_percent": 100,
+        "non_nutritive_sweeteners": null
+      },
+      "expected": {
+        "score": 2,
+        "grade": "b",
+        "count_proteins": false,
+        "points": {
+          "energy_from_saturated_fat": 5,
+          "sugars": 0,
+          "saturated_fat_ratio": 2,
+          "salt": 0,
+          "fiber": 0,
+          "fruits_vegetables_legumes": 5
+        }
+      }
+    },
+    {
+      "name": "en-orange-juice-category-and-ingredients",
+      "category": {
+        "beverage": true,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": false,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 182,
+        "fat_g": 0,
+        "saturated_fat_g": 0,
+        "carbohydrates_g": 9.2311,
+        "sugars_g": 8.9,
+        "salt_g": 0.5,
+        "fiber_g": 0.5,
+        "proteins_g": 0.2,
+        "fruits_vegetables_legumes_percent": 50,
+        "non_nutritive_sweeteners": 0
+      },
+      "expected": {
+        "score": 10,
+        "grade": "e",
+        "count_proteins": true,
+        "points": {
+          "energy": 3,
+          "sugars": 7,
+          "saturated_fat": 0,
+          "salt": 2,
+          "non_nutritive_sweeteners": 0,
+          "proteins": 0,
+          "fiber": 0,
+          "fruits_vegetables_legumes": 2
+        }
+      }
+    },
+    {
+      "name": "en-orange-juice-category",
+      "category": {
+        "beverage": true,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": false,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 182,
+        "fat_g": 0,
+        "saturated_fat_g": 0,
+        "carbohydrates_g": null,
+        "sugars_g": 8.9,
+        "salt_g": 0.5,
+        "fiber_g": 0.5,
+        "proteins_g": 0.2,
+        "fruits_vegetables_legumes_percent": 100,
+        "non_nutritive_sweeteners": null
+      },
+      "expected": {
+        "score": 6,
+        "grade": "c",
+        "count_proteins": true,
+        "points": {
+          "energy": 3,
+          "sugars": 7,
+          "saturated_fat": 0,
+          "salt": 2,
+          "non_nutritive_sweeteners": 0,
+          "proteins": 0,
+          "fiber": 0,
+          "fruits_vegetables_legumes": 6
+        }
+      }
+    },
+    {
+      "name": "en-orange",
+      "category": {
+        "beverage": false,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": false,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 192,
+        "fat_g": 0.25,
+        "saturated_fat_g": 0.005,
+        "carbohydrates_g": 8.03,
+        "sugars_g": 7.6,
+        "salt_g": 0.0063,
+        "fiber_g": 2.7,
+        "proteins_g": 0.75,
+        "fruits_vegetables_legumes_percent": 100,
+        "non_nutritive_sweeteners": null
+      },
+      "expected": {
+        "score": -3,
+        "grade": "a",
+        "count_proteins": true,
+        "points": {
+          "energy": 0,
+          "sugars": 2,
+          "saturated_fat": 0,
+          "salt": 0,
+          "proteins": 0,
+          "fiber": 0,
+          "fruits_vegetables_legumes": 5
+        }
+      }
+    },
+    {
+      "name": "en-potatoes-category",
+      "category": {
+        "beverage": false,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": false,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 182,
+        "fat_g": 0,
+        "saturated_fat_g": 0,
+        "carbohydrates_g": null,
+        "sugars_g": 8.9,
+        "salt_g": 0.5,
+        "fiber_g": 0.5,
+        "proteins_g": 0.2,
+        "fruits_vegetables_legumes_percent": 0,
+        "non_nutritive_sweeteners": null
+      },
+      "expected": {
+        "score": 4,
+        "grade": "c",
+        "count_proteins": true,
+        "points": {
+          "energy": 0,
+          "sugars": 2,
+          "saturated_fat": 0,
+          "salt": 2,
+          "proteins": 0,
+          "fiber": 0,
+          "fruits_vegetables_legumes": 0
+        }
+      }
+    },
+    {
+      "name": "en-red-meat-ambiguous-category-ingredients-with-lots-of-meat",
+      "category": {
+        "beverage": false,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": false,
+        "red_meat": true
+      },
+      "input": {
+        "energy_kj": 82,
+        "fat_g": 20,
+        "saturated_fat_g": 10,
+        "carbohydrates_g": 0.3564,
+        "sugars_g": 0,
+        "salt_g": 0,
+        "fiber_g": 0,
+        "proteins_g": 50,
+        "fruits_vegetables_legumes_percent": 0,
+        "non_nutritive_sweeteners": null
+      },
+      "expected": {
+        "score": 7,
+        "grade": "c",
+        "count_proteins": true,
+        "points": {
+          "energy": 0,
+          "sugars": 0,
+          "saturated_fat": 9,
+          "salt": 0,
+          "proteins": 2,
+          "fiber": 0,
+          "fruits_vegetables_legumes": 0
+        }
+      }
+    },
+    {
+      "name": "en-red-meat-ambiguous-category-ingredients-with-no-meat",
+      "category": {
+        "beverage": false,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": false,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 82,
+        "fat_g": 20,
+        "saturated_fat_g": 10,
+        "carbohydrates_g": 9.34675,
+        "sugars_g": 0,
+        "salt_g": 0,
+        "fiber_g": 1.022375,
+        "proteins_g": 50,
+        "fruits_vegetables_legumes_percent": 0,
+        "non_nutritive_sweeteners": null
+      },
+      "expected": {
+        "score": 2,
+        "grade": "b",
+        "count_proteins": true,
+        "points": {
+          "energy": 0,
+          "sugars": 0,
+          "saturated_fat": 9,
+          "salt": 0,
+          "proteins": 7,
+          "fiber": 0,
+          "fruits_vegetables_legumes": 0
+        }
+      }
+    },
+    {
+      "name": "en-red-meat-ambiguous-category-ingredients-with-very-little-meat",
+      "category": {
+        "beverage": false,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": false,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 82,
+        "fat_g": 20,
+        "saturated_fat_g": 10,
+        "carbohydrates_g": 21.1159125,
+        "sugars_g": 0,
+        "salt_g": 0,
+        "fiber_g": 1.83635416666667,
+        "proteins_g": 50,
+        "fruits_vegetables_legumes_percent": 0,
+        "non_nutritive_sweeteners": null
+      },
+      "expected": {
+        "score": 2,
+        "grade": "b",
+        "count_proteins": true,
+        "points": {
+          "energy": 0,
+          "sugars": 0,
+          "saturated_fat": 9,
+          "salt": 0,
+          "proteins": 7,
+          "fiber": 0,
+          "fruits_vegetables_legumes": 0
+        }
+      }
+    },
+    {
+      "name": "en-red-meat-ambiguous-category-no-ingredients",
+      "category": {
+        "beverage": false,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": false,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 82,
+        "fat_g": 20,
+        "saturated_fat_g": 10,
+        "carbohydrates_g": null,
+        "sugars_g": 0,
+        "salt_g": 0,
+        "fiber_g": null,
+        "proteins_g": 50,
+        "fruits_vegetables_legumes_percent": null,
+        "non_nutritive_sweeteners": null
+      },
+      "expected": {
+        "score": 2,
+        "grade": "b",
+        "count_proteins": true,
+        "points": {
+          "energy": 0,
+          "sugars": 0,
+          "saturated_fat": 9,
+          "salt": 0,
+          "proteins": 7,
+          "fiber": 0,
+          "fruits_vegetables_legumes": 0
+        }
+      }
+    },
+    {
+      "name": "en-red-meat-category-no-ingredients",
+      "category": {
+        "beverage": false,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": false,
+        "red_meat": true
+      },
+      "input": {
+        "energy_kj": 82,
+        "fat_g": 20,
+        "saturated_fat_g": 10,
+        "carbohydrates_g": null,
+        "sugars_g": 0,
+        "salt_g": 0,
+        "fiber_g": null,
+        "proteins_g": 50,
+        "fruits_vegetables_legumes_percent": null,
+        "non_nutritive_sweeteners": null
+      },
+      "expected": {
+        "score": 7,
+        "grade": "c",
+        "count_proteins": true,
+        "points": {
+          "energy": 0,
+          "sugars": 0,
+          "saturated_fat": 9,
+          "salt": 0,
+          "proteins": 2,
+          "fiber": 0,
+          "fruits_vegetables_legumes": 0
+        }
+      }
+    },
+    {
+      "name": "en-soy-beans-processed-and-unprocessed",
+      "category": {
+        "beverage": false,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": false,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 82,
+        "fat_g": 0,
+        "saturated_fat_g": 0,
+        "carbohydrates_g": 20.8,
+        "sugars_g": 1.5,
+        "salt_g": 0.025,
+        "fiber_g": 13,
+        "proteins_g": 20,
+        "fruits_vegetables_legumes_percent": 55,
+        "non_nutritive_sweeteners": null
+      },
+      "expected": {
+        "score": -13,
+        "grade": "a",
+        "count_proteins": true,
+        "points": {
+          "energy": 0,
+          "sugars": 0,
+          "saturated_fat": 0,
+          "salt": 0,
+          "proteins": 7,
+          "fiber": 5,
+          "fruits_vegetables_legumes": 1
+        }
+      }
+    },
+    {
+      "name": "en-sugar-estimated-nutrients",
+      "category": {
+        "beverage": false,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": false,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 1700,
+        "fat_g": 0,
+        "saturated_fat_g": 0,
+        "carbohydrates_g": 99.8,
+        "sugars_g": 99.8,
+        "salt_g": 0.0054,
+        "fiber_g": 0,
+        "proteins_g": 0,
+        "fruits_vegetables_legumes_percent": 0,
+        "non_nutritive_sweeteners": null
+      },
+      "expected": {
+        "score": 20,
+        "grade": "e",
+        "count_proteins": false,
+        "points": {
+          "energy": 5,
+          "sugars": 15,
+          "saturated_fat": 0,
+          "salt": 0,
+          "fiber": 0,
+          "fruits_vegetables_legumes": 0
+        }
+      }
+    },
+    {
+      "name": "en-sweeteners-erythritol",
+      "category": {
+        "beverage": true,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": false,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 82,
+        "fat_g": 0,
+        "saturated_fat_g": 0,
+        "carbohydrates_g": null,
+        "sugars_g": 4.5,
+        "salt_g": 0.025,
+        "fiber_g": null,
+        "proteins_g": 0,
+        "fruits_vegetables_legumes_percent": 70.5,
+        "non_nutritive_sweeteners": 0
+      },
+      "expected": {
+        "score": 0,
+        "grade": "b",
+        "count_proteins": true,
+        "points": {
+          "energy": 1,
+          "sugars": 3,
+          "saturated_fat": 0,
+          "salt": 0,
+          "non_nutritive_sweeteners": 0,
+          "proteins": 0,
+          "fiber": 0,
+          "fruits_vegetables_legumes": 4
+        }
+      }
+    },
+    {
+      "name": "en-sweeteners",
+      "category": {
+        "beverage": true,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": false,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 82,
+        "fat_g": 0,
+        "saturated_fat_g": 0,
+        "carbohydrates_g": null,
+        "sugars_g": 4.5,
+        "salt_g": 0.025,
+        "fiber_g": null,
+        "proteins_g": 0,
+        "fruits_vegetables_legumes_percent": 70.5,
+        "non_nutritive_sweeteners": 1
+      },
+      "expected": {
+        "score": 4,
+        "grade": "c",
+        "count_proteins": true,
+        "points": {
+          "energy": 1,
+          "sugars": 3,
+          "saturated_fat": 0,
+          "salt": 0,
+          "non_nutritive_sweeteners": 4,
+          "proteins": 0,
+          "fiber": 0,
+          "fruits_vegetables_legumes": 4
+        }
+      }
+    },
+    {
+      "name": "en-tofu",
+      "category": {
+        "beverage": false,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": false,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 82,
+        "fat_g": 0,
+        "saturated_fat_g": 0,
+        "carbohydrates_g": 18.72,
+        "sugars_g": 1.5,
+        "salt_g": 0.025,
+        "fiber_g": 11.7,
+        "proteins_g": 20,
+        "fruits_vegetables_legumes_percent": 0,
+        "non_nutritive_sweeteners": null
+      },
+      "expected": {
+        "score": -12,
+        "grade": "a",
+        "count_proteins": true,
+        "points": {
+          "energy": 0,
+          "sugars": 0,
+          "saturated_fat": 0,
+          "salt": 0,
+          "proteins": 7,
+          "fiber": 5,
+          "fruits_vegetables_legumes": 0
+        }
+      }
+    },
+    {
+      "name": "en-vegetable-crisps",
+      "category": {
+        "beverage": false,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": false,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 82,
+        "fat_g": 0,
+        "saturated_fat_g": 0,
+        "carbohydrates_g": 9.8,
+        "sugars_g": 1.5,
+        "salt_g": 0.025,
+        "fiber_g": 4.055,
+        "proteins_g": 20,
+        "fruits_vegetables_legumes_percent": 0,
+        "non_nutritive_sweeteners": null
+      },
+      "expected": {
+        "score": -8,
+        "grade": "a",
+        "count_proteins": true,
+        "points": {
+          "energy": 0,
+          "sugars": 0,
+          "saturated_fat": 0,
+          "salt": 0,
+          "proteins": 7,
+          "fiber": 1,
+          "fruits_vegetables_legumes": 0
+        }
+      }
+    },
+    {
+      "name": "flavored-spring-with-nutrition",
+      "category": {
+        "beverage": true,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": false,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 378,
+        "fat_g": 0,
+        "saturated_fat_g": 0,
+        "carbohydrates_g": null,
+        "sugars_g": 3,
+        "salt_g": 0,
+        "fiber_g": 0,
+        "proteins_g": 0,
+        "fruits_vegetables_legumes_percent": null,
+        "non_nutritive_sweeteners": null
+      },
+      "expected": {
+        "score": 11,
+        "grade": "e",
+        "count_proteins": true,
+        "points": {
+          "energy": 9,
+          "sugars": 2,
+          "saturated_fat": 0,
+          "salt": 0,
+          "non_nutritive_sweeteners": 0,
+          "proteins": 0,
+          "fiber": 0,
+          "fruits_vegetables_legumes": 0
+        }
+      }
+    },
+    {
+      "name": "fr-canned-green-beans",
+      "category": {
+        "beverage": false,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": false,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 315,
+        "fat_g": 0.9,
+        "saturated_fat_g": 0.1,
+        "carbohydrates_g": 10.394,
+        "sugars_g": 3.6,
+        "salt_g": 1.2,
+        "fiber_g": 5.3,
+        "proteins_g": 5,
+        "fruits_vegetables_legumes_percent": 50,
+        "non_nutritive_sweeteners": null
+      },
+      "expected": {
+        "score": 0,
+        "grade": "a",
+        "count_proteins": true,
+        "points": {
+          "energy": 0,
+          "sugars": 1,
+          "saturated_fat": 0,
+          "salt": 5,
+          "proteins": 2,
+          "fiber": 3,
+          "fruits_vegetables_legumes": 1
+        }
+      }
+    },
+    {
+      "name": "fr-canned-pineapple",
+      "category": {
+        "beverage": false,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": false,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 315,
+        "fat_g": 0.9,
+        "saturated_fat_g": 0.1,
+        "carbohydrates_g": 11.15,
+        "sugars_g": 3.6,
+        "salt_g": 1.2,
+        "fiber_g": 5.3,
+        "proteins_g": 5,
+        "fruits_vegetables_legumes_percent": 10,
+        "non_nutritive_sweeteners": null
+      },
+      "expected": {
+        "score": 1,
+        "grade": "b",
+        "count_proteins": true,
+        "points": {
+          "energy": 0,
+          "sugars": 1,
+          "saturated_fat": 0,
+          "salt": 5,
+          "proteins": 2,
+          "fiber": 3,
+          "fruits_vegetables_legumes": 0
+        }
+      }
+    },
+    {
+      "name": "fr-coconut-milk",
+      "category": {
+        "beverage": true,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": false,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 178,
+        "fat_g": 2.6,
+        "saturated_fat_g": 0.6,
+        "carbohydrates_g": 3.732,
+        "sugars_g": 0.5,
+        "salt_g": 0.03,
+        "fiber_g": 0.5,
+        "proteins_g": 3.9,
+        "fruits_vegetables_legumes_percent": 60,
+        "non_nutritive_sweeteners": 0
+      },
+      "expected": {
+        "score": -6,
+        "grade": "b",
+        "count_proteins": true,
+        "points": {
+          "energy": 3,
+          "sugars": 0,
+          "saturated_fat": 0,
+          "salt": 0,
+          "non_nutritive_sweeteners": 0,
+          "proteins": 7,
+          "fiber": 0,
+          "fruits_vegetables_legumes": 2
+        }
+      }
+    },
+    {
+      "name": "fr-gaspacho",
+      "category": {
+        "beverage": false,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": false,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 148,
+        "fat_g": 10,
+        "saturated_fat_g": 0.2,
+        "carbohydrates_g": 2.88134014204545,
+        "sugars_g": 3,
+        "salt_g": 0.5,
+        "fiber_g": 1.1,
+        "proteins_g": 0.9,
+        "fruits_vegetables_legumes_percent": 95,
+        "non_nutritive_sweeteners": null
+      },
+      "expected": {
+        "score": -3,
+        "grade": "a",
+        "count_proteins": true,
+        "points": {
+          "energy": 0,
+          "sugars": 0,
+          "saturated_fat": 0,
+          "salt": 2,
+          "proteins": 0,
+          "fiber": 0,
+          "fruits_vegetables_legumes": 5
+        }
+      }
+    },
+    {
+      "name": "fr-green-beans-beverage",
+      "category": {
+        "beverage": false,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": false,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 315,
+        "fat_g": 0.9,
+        "saturated_fat_g": 0.1,
+        "carbohydrates_g": 10.394,
+        "sugars_g": 3.6,
+        "salt_g": 0.8,
+        "fiber_g": 5.3,
+        "proteins_g": 5,
+        "fruits_vegetables_legumes_percent": 10,
+        "non_nutritive_sweeteners": null
+      },
+      "expected": {
+        "score": -1,
+        "grade": "a",
+        "count_proteins": true,
+        "points": {
+          "energy": 0,
+          "sugars": 1,
+          "saturated_fat": 0,
+          "salt": 3,
+          "proteins": 2,
+          "fiber": 3,
+          "fruits_vegetables_legumes": 0
+        }
+      }
+    },
+    {
+      "name": "fr-ice-tea-with-sweetener",
+      "category": {
+        "beverage": true,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": false,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 82,
+        "fat_g": 0,
+        "saturated_fat_g": 0,
+        "carbohydrates_g": null,
+        "sugars_g": 4.5,
+        "salt_g": 0.025,
+        "fiber_g": null,
+        "proteins_g": 0,
+        "fruits_vegetables_legumes_percent": 0.1,
+        "non_nutritive_sweeteners": 1
+      },
+      "expected": {
+        "score": 8,
+        "grade": "d",
+        "count_proteins": true,
+        "points": {
+          "energy": 1,
+          "sugars": 3,
+          "saturated_fat": 0,
+          "salt": 0,
+          "non_nutritive_sweeteners": 4,
+          "proteins": 0,
+          "fiber": 0,
+          "fruits_vegetables_legumes": 0
+        }
+      }
+    },
+    {
+      "name": "fr-mixed-oils-with-olive-oil",
+      "category": {
+        "beverage": false,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": true,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 3700,
+        "fat_g": 100,
+        "saturated_fat_g": 9.8,
+        "carbohydrates_g": 0,
+        "sugars_g": 0,
+        "salt_g": 0,
+        "fiber_g": 0,
+        "proteins_g": 0,
+        "fruits_vegetables_legumes_percent": 0,
+        "non_nutritive_sweeteners": null
+      },
+      "expected": {
+        "score": 3,
+        "grade": "c",
+        "count_proteins": true,
+        "points": {
+          "energy_from_saturated_fat": 3,
+          "sugars": 0,
+          "saturated_fat_ratio": 0,
+          "salt": 0,
+          "proteins": 0,
+          "fiber": 0,
+          "fruits_vegetables_legumes": 0
+        }
+      }
+    },
+    {
+      "name": "fr-plant-beverages-soy-milk",
+      "category": {
+        "beverage": true,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": false,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 178,
+        "fat_g": 2.6,
+        "saturated_fat_g": 0.6,
+        "carbohydrates_g": 1.664,
+        "sugars_g": 0.5,
+        "salt_g": 0.03,
+        "fiber_g": 0.5,
+        "proteins_g": 3.9,
+        "fruits_vegetables_legumes_percent": 8,
+        "non_nutritive_sweeteners": 0
+      },
+      "expected": {
+        "score": -4,
+        "grade": "b",
+        "count_proteins": true,
+        "points": {
+          "energy": 3,
+          "sugars": 0,
+          "saturated_fat": 0,
+          "salt": 0,
+          "non_nutritive_sweeteners": 0,
+          "proteins": 7,
+          "fiber": 0,
+          "fruits_vegetables_legumes": 0
+        }
+      }
+    },
+    {
+      "name": "fr-rapeseed-oil",
+      "category": {
+        "beverage": false,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": true,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 3400,
+        "fat_g": 92,
+        "saturated_fat_g": 7.3,
+        "carbohydrates_g": 0,
+        "sugars_g": 0,
+        "salt_g": 0,
+        "fiber_g": 0,
+        "proteins_g": 0,
+        "fruits_vegetables_legumes_percent": 0,
+        "non_nutritive_sweeteners": null
+      },
+      "expected": {
+        "score": 2,
+        "grade": "b",
+        "count_proteins": true,
+        "points": {
+          "energy_from_saturated_fat": 2,
+          "sugars": 0,
+          "saturated_fat_ratio": 0,
+          "salt": 0,
+          "proteins": 0,
+          "fiber": 0,
+          "fruits_vegetables_legumes": 0
+        }
+      }
+    },
+    {
+      "name": "milk",
+      "category": {
+        "beverage": true,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": false,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 3378,
+        "fat_g": 10,
+        "saturated_fat_g": 5,
+        "carbohydrates_g": 4.99,
+        "sugars_g": 10,
+        "salt_g": 0,
+        "fiber_g": 2,
+        "proteins_g": 5,
+        "fruits_vegetables_legumes_percent": 0,
+        "non_nutritive_sweeteners": 0
+      },
+      "expected": {
+        "score": 15,
+        "grade": "e",
+        "count_proteins": true,
+        "points": {
+          "energy": 10,
+          "sugars": 8,
+          "saturated_fat": 4,
+          "salt": 0,
+          "non_nutritive_sweeteners": 0,
+          "proteins": 7,
+          "fiber": 0,
+          "fruits_vegetables_legumes": 0
+        }
+      }
+    },
+    {
+      "name": "mushrooms",
+      "category": {
+        "beverage": false,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": false,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 667,
+        "fat_g": 8.4,
+        "saturated_fat_g": 1.2,
+        "carbohydrates_g": null,
+        "sugars_g": 1.1,
+        "salt_g": 1,
+        "fiber_g": 10.9,
+        "proteins_g": 2.4,
+        "fruits_vegetables_legumes_percent": 69,
+        "non_nutritive_sweeteners": null
+      },
+      "expected": {
+        "score": -1,
+        "grade": "a",
+        "count_proteins": true,
+        "points": {
+          "energy": 1,
+          "sugars": 0,
+          "saturated_fat": 1,
+          "salt": 4,
+          "proteins": 0,
+          "fiber": 5,
+          "fruits_vegetables_legumes": 2
+        }
+      }
+    },
+    {
+      "name": "olive-oil",
+      "category": {
+        "beverage": false,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": true,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 3460,
+        "fat_g": 92,
+        "saturated_fat_g": 14,
+        "carbohydrates_g": null,
+        "sugars_g": 0,
+        "salt_g": 0,
+        "fiber_g": 0,
+        "proteins_g": 0,
+        "fruits_vegetables_legumes_percent": 100,
+        "non_nutritive_sweeteners": null
+      },
+      "expected": {
+        "score": 0,
+        "grade": "b",
+        "count_proteins": true,
+        "points": {
+          "energy_from_saturated_fat": 4,
+          "sugars": 0,
+          "saturated_fat_ratio": 1,
+          "salt": 0,
+          "proteins": 0,
+          "fiber": 0,
+          "fruits_vegetables_legumes": 5
+        }
+      }
+    },
+    {
+      "name": "pl-pickled-vegetables",
+      "category": {
+        "beverage": false,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": false,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 53,
+        "fat_g": 0.1,
+        "saturated_fat_g": 0,
+        "carbohydrates_g": 2.28953333333333,
+        "sugars_g": 0,
+        "salt_g": 5,
+        "fiber_g": 1.67696666666667,
+        "proteins_g": 0.7,
+        "fruits_vegetables_legumes_percent": 69.8,
+        "non_nutritive_sweeteners": null
+      },
+      "expected": {
+        "score": 18,
+        "grade": "d",
+        "count_proteins": false,
+        "points": {
+          "energy": 0,
+          "sugars": 0,
+          "saturated_fat": 0,
+          "salt": 20,
+          "fiber": 0,
+          "fruits_vegetables_legumes": 2
+        }
+      }
+    },
+    {
+      "name": "spring-water-no-nutrition",
+      "category": {
+        "beverage": true,
+        "water": true,
+        "cheese": false,
+        "fat_oil_nuts_seeds": false,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": null,
+        "fat_g": null,
+        "saturated_fat_g": null,
+        "carbohydrates_g": null,
+        "sugars_g": null,
+        "salt_g": null,
+        "fiber_g": null,
+        "proteins_g": null,
+        "fruits_vegetables_legumes_percent": null,
+        "non_nutritive_sweeteners": null
+      },
+      "expected": {
+        "score": 0,
+        "grade": "a",
+        "count_proteins": true,
+        "points": {
+          "energy": 0,
+          "sugars": 0,
+          "saturated_fat": 0,
+          "salt": 0,
+          "non_nutritive_sweeteners": 0,
+          "proteins": 0,
+          "fiber": 0,
+          "fruits_vegetables_legumes": 0
+        }
+      }
+    },
+    {
+      "name": "sunflower-oil-no-sugar",
+      "category": {
+        "beverage": false,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": true,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 3378,
+        "fat_g": 100,
+        "saturated_fat_g": 10,
+        "carbohydrates_g": 0,
+        "sugars_g": null,
+        "salt_g": 0,
+        "fiber_g": 0,
+        "proteins_g": 0,
+        "fruits_vegetables_legumes_percent": null,
+        "non_nutritive_sweeteners": null
+      },
+      "expected": {
+        "score": 4,
+        "grade": "c",
+        "count_proteins": true,
+        "points": {
+          "energy_from_saturated_fat": 3,
+          "sugars": 0,
+          "saturated_fat_ratio": 1,
+          "salt": 0,
+          "proteins": 0,
+          "fiber": 0,
+          "fruits_vegetables_legumes": 0
+        }
+      }
+    },
+    {
+      "name": "sunflower-oil",
+      "category": {
+        "beverage": false,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": true,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 3378,
+        "fat_g": 100,
+        "saturated_fat_g": 10,
+        "carbohydrates_g": null,
+        "sugars_g": 0,
+        "salt_g": 0,
+        "fiber_g": 0,
+        "proteins_g": 0,
+        "fruits_vegetables_legumes_percent": null,
+        "non_nutritive_sweeteners": null
+      },
+      "expected": {
+        "score": 4,
+        "grade": "c",
+        "count_proteins": true,
+        "points": {
+          "energy_from_saturated_fat": 3,
+          "sugars": 0,
+          "saturated_fat_ratio": 1,
+          "salt": 0,
+          "proteins": 0,
+          "fiber": 0,
+          "fruits_vegetables_legumes": 0
+        }
+      }
+    },
+    {
+      "name": "walnut-oil",
+      "category": {
+        "beverage": false,
+        "water": false,
+        "cheese": false,
+        "fat_oil_nuts_seeds": true,
+        "red_meat": false
+      },
+      "input": {
+        "energy_kj": 3378,
+        "fat_g": 100,
+        "saturated_fat_g": 10,
+        "carbohydrates_g": null,
+        "sugars_g": 0,
+        "salt_g": 0,
+        "fiber_g": 0,
+        "proteins_g": 0,
+        "fruits_vegetables_legumes_percent": null,
+        "non_nutritive_sweeteners": null
+      },
+      "expected": {
+        "score": 4,
+        "grade": "c",
+        "count_proteins": true,
+        "points": {
+          "energy_from_saturated_fat": 3,
+          "sugars": 0,
+          "saturated_fat_ratio": 1,
+          "salt": 0,
+          "proteins": 0,
+          "fiber": 0,
+          "fruits_vegetables_legumes": 0
+        }
+      }
+    }
+  ]
+}

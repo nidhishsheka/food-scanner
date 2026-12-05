@@ -1,0 +1,153 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../data/product_repository.dart';
+import '../nutrition/category.dart';
+import '../nutrition/explain.dart';
+import '../nutrition/grading.dart';
+import '../nutrition/normalize.dart';
+import '../nutrition/nutrient.dart';
+import 'format.dart';
+import 'services.dart';
+import 'widgets/result_sections.dart';
+
+class ResultScreen extends StatefulWidget {
+  const ResultScreen({super.key, required this.product, this.notice});
+
+  final SavedProduct product;
+
+  /// Shown at the top, e.g. "You're offline; showing your saved copy."
+  final String? notice;
+
+  @override
+  State<ResultScreen> createState() => _ResultScreenState();
+}
+
+class _ResultScreenState extends State<ResultScreen> {
+  late SavedProduct _product = widget.product;
+  bool _scoreSaved = false;
+
+  GradeResult _grade() {
+    final o = _product.observation;
+    return gradeProduct(
+      normalize(o.toNutritionInput()),
+      decideCategory(
+        userOverride: _product.categoryOverride,
+        offTags: o.categoriesTags,
+      ),
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_scoreSaved) {
+      _scoreSaved = true;
+      Services.of(context).repository.saveScore(_product, _grade());
+    }
+  }
+
+  Future<void> _changeCategory(ScoringCategory current) async {
+    final repository = Services.of(context).repository;
+    await showCategoryPicker(
+      context,
+      current: current,
+      onChosen: (choice) async {
+        final updated = await repository.setCategoryOverride(_product, choice);
+        if (!mounted) return;
+        setState(() => _product = updated);
+        await repository.saveScore(updated, _grade());
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final o = _product.observation;
+    final facts = normalize(o.toNutritionInput());
+    final result = _grade();
+    final image = o.imageUrl;
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Result')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          if (widget.notice != null)
+            Card(
+              color: theme.colorScheme.secondaryContainer,
+              child: ListTile(
+                leading: const Icon(Icons.cloud_off_outlined),
+                title: Text(widget.notice!),
+              ),
+            ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (image != null)
+                Padding(
+                  padding: const EdgeInsets.only(right: 16),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: Image.network(
+                      image,
+                      width: 72,
+                      height: 72,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                    ),
+                  ),
+                ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _product.displayName,
+                      style: theme.textTheme.titleLarge,
+                    ),
+                    if (o.brand != null)
+                      Text(o.brand!, style: theme.textTheme.bodyMedium),
+                    if (_product.barcode != null)
+                      Text(_product.barcode!, style: theme.textTheme.bodySmall),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          GradeCard(
+            result: result,
+            onChangeCategory: () => _changeCategory(result.category.category),
+          ),
+          const SectionTitle('Why this grade'),
+          ExplanationList(lines: explainGrade(result)),
+          const SectionTitle('India reference levels'),
+          IndiaFlagsCard(flags: result.indiaFlags),
+          const SectionTitle('Nutrition'),
+          if (facts.values.isEmpty)
+            const Text('No nutrition values are available for this product.')
+          else
+            NutritionTable(facts: facts),
+          const SectionTitle('Where this comes from'),
+          Text(
+            '${o.source.label} · ${formatDate(o.observedAt)}',
+            style: theme.textTheme.bodyMedium,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            [
+              if (o.source == ValueSource.off)
+                'Product data from Open Food Facts, available under the '
+                    'Open Database License (ODbL).',
+              'The grade is computed by this app with the Nutri-Score 2023 '
+                  'algorithm (version ${result.version}). It is not an '
+                  'official Nutri-Score label.',
+            ].join(' '),
+            style: theme.textTheme.bodySmall,
+          ),
+        ],
+      ),
+    );
+  }
+}

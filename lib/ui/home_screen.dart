@@ -1,0 +1,170 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../app/lookup_service.dart';
+import '../data/product_repository.dart';
+import 'app.dart';
+import 'format.dart';
+import 'not_found_screen.dart';
+import 'result_screen.dart';
+import 'scanner_screen.dart';
+import 'services.dart';
+import 'widgets/grade_badge.dart';
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  final _barcode = TextEditingController();
+  List<HistoryEntry> _history = const [];
+  bool _busy = false;
+  bool _loaded = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_loaded) {
+      _loaded = true;
+      _refreshHistory();
+    }
+  }
+
+  @override
+  void dispose() {
+    _barcode.dispose();
+    super.dispose();
+  }
+
+  Future<void> _refreshHistory() async {
+    final h = await Services.of(context).repository.history();
+    if (mounted) setState(() => _history = h);
+  }
+
+  Future<void> _scan() async {
+    final code = await Navigator.of(
+      context,
+    ).push<String>(MaterialPageRoute(builder: (_) => const ScannerScreen()));
+    if (code != null && mounted) await _lookup(code);
+  }
+
+  Future<void> _lookup(String code) async {
+    if (_busy || code.trim().isEmpty) return;
+    setState(() => _busy = true);
+    final outcome = await Services.of(context).lookup.lookup(code);
+    if (!mounted) return;
+    setState(() => _busy = false);
+
+    final messenger = ScaffoldMessenger.of(context);
+    switch (outcome) {
+      case LookupReady(:final product, :final message):
+        await _open(product, notice: message);
+      case LookupInvalidBarcode():
+        messenger.showSnackBar(
+          const SnackBar(
+            content: Text(
+              'That barcode doesn\'t look valid. Check the number and try again.',
+            ),
+          ),
+        );
+      case LookupProductNotFound(:final barcode):
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => NotFoundScreen(barcode: barcode),
+          ),
+        );
+      case LookupError(:final message):
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(message),
+            action: SnackBarAction(
+              label: 'Retry',
+              onPressed: () => _lookup(code),
+            ),
+          ),
+        );
+    }
+  }
+
+  Future<void> _open(SavedProduct product, {String? notice}) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ResultScreen(product: product, notice: notice),
+      ),
+    );
+    await _refreshHistory();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Scaffold(
+      appBar: AppBar(title: const Text(appTitle)),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          FilledButton.icon(
+            onPressed: _busy ? null : _scan,
+            icon: const Icon(Icons.qr_code_scanner),
+            label: const Text('Scan a barcode'),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(56),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  key: const Key('barcodeField'),
+                  controller: _barcode,
+                  keyboardType: TextInputType.number,
+                  textInputAction: TextInputAction.search,
+                  decoration: const InputDecoration(
+                    labelText: 'Or type the barcode',
+                    border: OutlineInputBorder(),
+                  ),
+                  onSubmitted: _lookup,
+                ),
+              ),
+              const SizedBox(width: 8),
+              FilledButton.tonal(
+                onPressed: _busy ? null : () => _lookup(_barcode.text),
+                child: const Text('Look up'),
+              ),
+            ],
+          ),
+          if (_busy)
+            const Padding(
+              padding: EdgeInsets.only(top: 16),
+              child: LinearProgressIndicator(),
+            ),
+          const SizedBox(height: 32),
+          Text('Recent', style: theme.textTheme.titleMedium),
+          const SizedBox(height: 8),
+          if (_history.isEmpty)
+            Text(
+              'Products you scan will appear here, and stay available offline.',
+              style: theme.textTheme.bodyMedium,
+            )
+          else
+            for (final entry in _history)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: GradeBadge.small(label: entry.gradeLabel),
+                title: Text(entry.product.displayName),
+                subtitle: Text(
+                  [
+                    ?entry.product.observation.brand,
+                    formatDate(entry.scannedAt),
+                  ].join(' · '),
+                ),
+                onTap: () => _open(entry.product),
+              ),
+        ],
+      ),
+    );
+  }
+}

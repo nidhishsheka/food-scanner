@@ -1,11 +1,117 @@
 # Architecture
 
-> Milestone 1. To be written.
+## Rule #1
 
-Will cover:
-- Rule #1: everything shown to the user is traceable to data, a calculation or evidence
-- Module boundaries (`acquisition`, `nutrition`, `ingredients`, `compare`, `data`, `ui`) and what each may import
-- Data flow: scan → identify → fetch or extract → verify → normalise → validate → score → explain → display
-- The label-extractor interface (local OCR, vision model and manual entry behind one contract)
-- Offline behaviour and caching
-- Technology choices (see DECISIONS.md 001–002)
+**Everything shown to the user is traceable** to its underlying data, calculation or evidence. A number without a source is a bug.
+
+## Shape
+
+One Flutter app. No backend (DECISIONS.md 002). Everything works offline once a product has been fetched, and scoring never needs the network.
+
+```
+             ┌──────────────── ui/ ────────────────┐
+             │ home · scanner · result · history   │
+             └───┬──────────────┬──────────────┬───┘
+                 │              │              │
+          acquisition/        data/        nutrition/   ingredients/ (M4)
+          barcode, OFF,       SQLite       normalise,   compare/ (M5)
+          label photo (M3)                 validate,
+                 │              │          score, explain
+                 └──────────────┴──────────────▲
+                         both depend on nutrition models
+```
+
+## Modules and what they may import
+
+| Module | Pure Dart | May import |
+|---|---|---|
+| `nutrition/` | Yes | Dart SDK only |
+| `ingredients/` | Yes | `nutrition/` |
+| `compare/` | Yes | `nutrition/`, `ingredients/` |
+| `acquisition/` | No | `nutrition/`, `http`, camera/OCR plugins |
+| `data/` | No | `nutrition/`, `acquisition/` models, `sqflite` |
+| `app/` | Partly (`lookup_service.dart` is pure) | `acquisition/`, `data/`, `nutrition/` |
+| `ui/` | No | everything |
+
+`test/architecture_test.dart` fails the build if a pure module imports Flutter, UI or acquisition code.
+
+## Data flow: scanning a barcode
+
+```
+scan (mobile_scanner)
+  → validate barcode checksum                      acquisition/barcode.dart
+  → look up locally                                data/
+  → if online: fetch Open Food Facts (API v2)      acquisition/off_client.dart
+       → parse into an Observation                 acquisition/off_parser.dart
+       → save (append-only)                        data/
+  → normalise → validate → grade                   nutrition/
+  → show result + breakdown + sources              ui/result_screen.dart
+```
+
+Outcomes the UI must handle:
+
+| Situation | What the user sees |
+|---|---|
+| Found online | Result, source "Open Food Facts", fetch date |
+| Offline, seen before | Last saved result, with the date it was saved |
+| Offline, never seen | "You're offline and this product isn't saved yet" |
+| Not in Open Food Facts | "Not in Open Food Facts yet" + label photo option (Milestone 3) |
+| Invalid barcode | "That barcode doesn't look valid" (checksum failed) |
+| Network / server error | Error with retry; cached result if available |
+
+## Key interfaces
+
+```dart
+// acquisition — every data source produces an Observation
+abstract interface class ProductSource {
+  Future<LookupResult> lookup(String barcode);
+}
+
+// Milestone 3 — one contract for local OCR, vision model and manual entry
+abstract interface class LabelExtractor {
+  Future<ExtractionResult> extract(LabelImage image); // fields + per-field confidence
+}
+
+// data
+abstract interface class ProductRepository {
+  Future<SavedProduct?> findByBarcode(String barcode);
+  Future<SavedProduct> saveObservation(Observation observation);
+  Future<void> setCategoryOverride(int productId, ScoringCategory? category);
+  Future<void> recordScan(SavedProduct product);
+  Future<List<HistoryEntry>> history({int limit});
+}
+
+// nutrition — pure function, deterministic
+GradeResult grade(NutritionFacts facts, CategoryDecision category);
+```
+
+## State management
+
+Plain Flutter: `StatefulWidget`s and one `AppServices` object passed down through an `InheritedWidget`. No state-management package until the app needs one.
+
+## Network
+
+- Open Food Facts API v2: `GET https://world.openfoodfacts.org/api/v2/product/{barcode}?fields=…`
+- Requests send `User-Agent: FoodScanner/<version> (open source; contact via repo)`, as OFF asks.
+- Timeout 10 s. No retries in the background; the user can retry.
+- Only the fields we use are requested, to keep responses small.
+
+## Technology
+
+| Need | Choice |
+|---|---|
+| App | Flutter (stable), `material_ui` |
+| Barcode | `mobile_scanner` (ML Kit on Android, Vision on iOS) |
+| HTTP | `http` |
+| Storage | `sqflite` |
+| Label OCR (M3) | `google_mlkit_text_recognition`; optional vision model behind `LabelExtractor` |
+
+## Testing
+
+| Layer | How |
+|---|---|
+| Scoring | Parity with 52 Open Food Facts test cases + edge-case tests |
+| Normalisation, validation | Unit tests |
+| OFF parsing | Real API v2 response fixtures |
+| UI flows | Widget tests with an in-memory repository and a mocked HTTP client |
+| Extraction (M3) | Field accuracy against `dataset/` |

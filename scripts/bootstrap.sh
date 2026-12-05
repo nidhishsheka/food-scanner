@@ -14,6 +14,7 @@ flutter create . \
 rm -f test/widget_test.dart
 
 flutter pub get
+dart run scripts/configure_platforms.dart
 dart format lib test
 flutter analyze
 flutter test
