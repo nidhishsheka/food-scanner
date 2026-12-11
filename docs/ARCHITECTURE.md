@@ -27,7 +27,8 @@ One Flutter app. No backend (DECISIONS.md 002). Everything works offline once a 
 |---|---|---|
 | `nutrition/` | Yes | Dart SDK only |
 | `ingredients/` | Yes | `nutrition/` |
-| `compare/` | Yes | `nutrition/`, `ingredients/` |
+| `insights/` | Yes | `nutrition/`, `ingredients/` |
+| `compare/` | Yes | `nutrition/`, `ingredients/`, `insights/` |
 | `acquisition/` | No | `nutrition/`, `http`, camera/OCR plugins |
 | `data/` | No | `nutrition/`, `acquisition/` models, `sqflite` |
 | `app/` | Partly (`lookup_service.dart` is pure) | `acquisition/`, `data/`, `nutrition/` |
@@ -48,6 +49,22 @@ scan (mobile_scanner)
   → show result + breakdown + sources              ui/result_screen.dart
 ```
 
+## Data flow: a product that isn't in Open Food Facts
+
+```
+not found → "Add the label"                        ui/not_found_screen.dart
+  → photo (camera or gallery) or type it in         ui/label_flow.dart
+  → ML Kit text recognition, on the device          acquisition/mlkit_label_scanner.dart
+  → OCR lines → table rows → columns → values       acquisition/label_parser.dart
+     each value with a confidence; low ones highlighted for checking
+  → LabelDraft, live preview (normalise → validate → grade)
+  → confirmLabel(): Observation + FieldCorrections  acquisition/label_entry.dart
+  → save observation, category, corrections, scan  data/
+  → result screen
+```
+
+Provenance: values the user leaves unchanged keep the reader's source (verified); values typed or edited are `manual` (verified). Corrections are stored on the device only (DECISIONS.md 011).
+
 Outcomes the UI must handle:
 
 | Situation | What the user sees |
@@ -67,9 +84,10 @@ abstract interface class ProductSource {
   Future<LookupResult> lookup(String barcode);
 }
 
-// Milestone 3 — one contract for local OCR, vision model and manual entry
-abstract interface class LabelExtractor {
-  Future<ExtractionResult> extract(LabelImage image); // fields + per-field confidence
+// acquisition — photo → recognised text → label values (+ confidence)
+abstract interface class LabelScanner {
+  Future<String?> takePhoto(PhotoSource source);
+  Future<LabelScanResult> read(String imagePath);
 }
 
 // data
@@ -104,7 +122,7 @@ Plain Flutter: `StatefulWidget`s and one `AppServices` object passed down throug
 | Barcode | `mobile_scanner` (ML Kit on Android, Vision on iOS) |
 | HTTP | `http` |
 | Storage | `sqflite` |
-| Label OCR (M3) | `google_mlkit_text_recognition`; optional vision model behind `LabelExtractor` |
+| Label photos | `image_picker` + `google_mlkit_text_recognition` (Android/iOS; on-device). Behind the `LabelScanner` interface |
 
 ## Testing
 
@@ -114,4 +132,4 @@ Plain Flutter: `StatefulWidget`s and one `AppServices` object passed down throug
 | Normalisation, validation | Unit tests |
 | OFF parsing | Real API v2 response fixtures |
 | UI flows | Widget tests with an in-memory repository and a mocked HTTP client |
-| Extraction (M3) | Field accuracy against `dataset/` |
+| Label reading | Synthetic Indian label layouts in tests; real accuracy with `scripts/evaluate_label_reader.dart` on `dataset/` |

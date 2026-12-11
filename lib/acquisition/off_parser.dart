@@ -27,6 +27,10 @@ const offFields = [
   'ingredients_non_nutritive_sweeteners_n',
   'nutriscore',
   'image_front_url',
+  'product_quantity',
+  'additives_tags',
+  'allergens_tags',
+  'traces_tags',
 ];
 
 sealed class OffParseResult {
@@ -143,6 +147,12 @@ Observation parseOffProduct(
     }
   }
 
+  List<String> tagList(String key) => [
+    for (final t in (p[key] as List?) ?? const [])
+      if (t is String) t,
+  ];
+  final packUnit = _text(p['product_quantity_unit'])?.toLowerCase();
+
   final name =
       _text(p['product_name']) ??
       _text(p['product_name_en']) ??
@@ -167,6 +177,11 @@ Observation parseOffProduct(
     ingredientsText:
         _text(p['ingredients_text']) ?? _text(p['ingredients_text_en']),
     imageUrl: _text(p['image_front_url']),
+    packSize: _num(p['product_quantity']),
+    packUnit: packUnit == 'ml' ? 'ml' : (packUnit == null ? null : 'g'),
+    offAdditiveTags: tagList('additives_tags'),
+    offAllergenTags: tagList('allergens_tags'),
+    offTraceTags: tagList('traces_tags'),
     rawJson: rawJson,
   );
 }

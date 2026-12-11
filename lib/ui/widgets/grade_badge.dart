@@ -26,14 +26,16 @@ class GradeBadge extends StatelessWidget {
   const GradeBadge.small({super.key, required this.label}) : size = 40;
 
   /// Badge for a full result.
-  factory GradeBadge.forResult(GradeResult r, {Key? key}) => GradeBadge(
-    key: key,
-    label: switch (r.status) {
-      GradeStatus.graded || GradeStatus.range => r.gradeLabel,
-      GradeStatus.insufficientData => '?',
-      GradeStatus.notApplicable => '–',
-    },
-  );
+  factory GradeBadge.forResult(GradeResult r, {Key? key, double size = 72}) =>
+      GradeBadge(
+        key: key,
+        size: size,
+        label: switch (r.status) {
+          GradeStatus.graded || GradeStatus.range => r.gradeLabel,
+          GradeStatus.insufficientData => '?',
+          GradeStatus.notApplicable => '–',
+        },
+      );
 
   final String? label;
   final double size;

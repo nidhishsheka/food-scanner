@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'label_flow.dart';
+
 class NotFoundScreen extends StatelessWidget {
   const NotFoundScreen({super.key, required this.barcode});
 
@@ -29,18 +31,31 @@ class NotFoundScreen extends StatelessWidget {
           const SizedBox(height: 24),
           const Text(
             'Most Indian packaged foods aren\'t in any open database yet. '
-            'The next update lets you photograph the nutrition label instead, '
-            'and the app will read it for you.',
-          ),
-          const SizedBox(height: 12),
-          const Text(
-            'You can also add this product yourself at world.openfoodfacts.org '
-            'or with the Open Food Facts app, so everyone can scan it.',
+            'Photograph the nutrition table on the pack (or type it in) and '
+            'you\'ll get the grade straight away. It\'s saved, so scanning '
+            'this barcode again shows it instantly.',
           ),
           const SizedBox(height: 24),
+          FilledButton.icon(
+            key: const Key('enterLabel'),
+            onPressed: () =>
+                startLabelFlow(context, barcode: barcode, replace: true),
+            icon: const Icon(Icons.add_a_photo_outlined),
+            label: const Text('Add the label'),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(52),
+            ),
+          ),
+          const SizedBox(height: 12),
           OutlinedButton(
             onPressed: () => Navigator.of(context).pop(),
             child: const Text('Back'),
+          ),
+          const SizedBox(height: 24),
+          Text(
+            'You can also add this product at world.openfoodfacts.org so '
+            'everyone can scan it.',
+            style: theme.textTheme.bodySmall,
           ),
         ],
       ),

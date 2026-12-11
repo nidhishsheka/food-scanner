@@ -51,3 +51,23 @@ One row per product in `test_dataset.csv`. Copy values **exactly as printed**, t
 - `collected_on`: `YYYY-MM-DD`.
 
 Ask a second person to double-check 10 random rows against the photos. Mistakes here become mistakes in every test.
+
+## Recognised text (for measuring the label reader)
+
+For each product, on an Android phone or iPhone:
+
+1. In the app, look up any barcode that isn't in Open Food Facts (or use **No barcode? Add a label**) → **Take a photo of the label** (or **Choose a photo** to use the `nutrition` photo you already took).
+2. On the check screen, open **What the reader saw** → **Copy as JSON for the test dataset**.
+3. Paste it into `ocr/<id>.json` (e.g. `ocr/012.json`). You don't need to save the product in the app.
+
+Do this for the good photo. For the deliberately bad photo, save it as `ocr/<id>_bad.json` and add a second CSV row with id `<id>_bad` and the same values.
+
+## Measuring
+
+```bash
+dart run scripts/evaluate_label_reader.dart
+```
+
+It prints, per nutrient: how many true values the reader got right (recall), how many of its readings were right (precision), its average confidence when right vs wrong, and every mistake. Products without an `ocr/` file are skipped.
+
+The confidence columns decide the highlighting threshold on the check screen (currently 0.8): values the reader gets wrong should sit below it.

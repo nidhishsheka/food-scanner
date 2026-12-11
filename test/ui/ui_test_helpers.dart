@@ -1,5 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:food_scanner/acquisition/label_scanner.dart';
 import 'package:food_scanner/acquisition/observation.dart';
+import 'package:food_scanner/acquisition/off_contributor.dart';
+import 'package:food_scanner/app/alternatives_service.dart';
 import 'package:food_scanner/acquisition/product_source.dart';
 import 'package:food_scanner/app/lookup_service.dart';
 import 'package:food_scanner/data/memory_product_repository.dart';
@@ -19,12 +22,59 @@ class StubSource implements ProductSource {
 AppServices testServices({
   ProductSource? source,
   MemoryProductRepository? repository,
+  LabelScanner? labelScanner,
+  ProductSearch? search,
+  bool alternatives = false,
+  Contributor? contributor,
 }) {
   final repo = repository ?? MemoryProductRepository();
   return AppServices(
     repository: repo,
     lookup: LookupService(source: source ?? StubSource(), repository: repo),
+    labelScanner: labelScanner,
+    alternatives: alternatives || search != null
+        ? AlternativesService(repository: repo, search: search)
+        : null,
+    contributor: contributor,
   );
+}
+
+/// Records what would be sent to Open Food Facts.
+class FakeContributor implements Contributor {
+  FakeContributor([this.result = const ContributionSaved()]);
+  final ContributionResult result;
+  OffCredentials? lastCredentials;
+  Observation? lastObservation;
+
+  @override
+  bool get isTestServer => true;
+
+  @override
+  Future<ContributionResult> contribute(
+    Observation observation,
+    OffCredentials credentials,
+  ) async {
+    lastObservation = observation;
+    lastCredentials = credentials;
+    return result;
+  }
+}
+
+/// Pretends to take a photo and returns a fixed reading.
+class FakeLabelScanner implements LabelScanner {
+  FakeLabelScanner(this.result, {this.cancel = false});
+  final LabelScanResult result;
+  final bool cancel;
+  PhotoSource? lastSource;
+
+  @override
+  Future<String?> takePhoto(PhotoSource source) async {
+    lastSource = source;
+    return cancel ? null : '/tmp/label.jpg';
+  }
+
+  @override
+  Future<LabelScanResult> read(String imagePath) async => result;
 }
 
 /// Makes the test screen tall so long result pages are fully built.
@@ -44,7 +94,10 @@ RawNutrient _n(Nutrient n, double v) => RawNutrient(
 );
 
 /// A complete biscuit label entered by hand.
-Observation biscuitObservation() => Observation(
+Observation biscuitObservation({
+  String? ingredients,
+  double? packSize,
+}) => Observation(
   source: ValueSource.manual,
   // Noon UTC: the same calendar day in every time zone from UTC−11 to UTC+11.
   observedAt: DateTime.utc(2026, 12, 5, 12),
@@ -55,6 +108,9 @@ Observation biscuitObservation() => Observation(
   basis: Basis.per100g,
   servingSize: 30,
   servingUnit: 'g',
+  ingredientsText: ingredients,
+  packSize: packSize,
+  packUnit: packSize == null ? null : 'g',
   nutrients: [
     _n(Nutrient.energyKcal, 480),
     _n(Nutrient.protein, 7),

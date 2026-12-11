@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:food_scanner/acquisition/label_entry.dart';
 import 'package:food_scanner/acquisition/observation.dart';
 import 'package:food_scanner/acquisition/product_source.dart';
 import 'package:food_scanner/app/lookup_service.dart';
@@ -98,6 +99,36 @@ void main() {
     final r = await service.lookup(code);
     expect(r, isA<LookupError>());
     expect((r as LookupError).offline, isTrue);
+  });
+
+  test(
+    'a label you entered is shown without an Open Food Facts notice',
+    () async {
+      final manual = Observation(
+        source: ValueSource.manual,
+        observedAt: DateTime.utc(2026, 12, 5),
+        barcode: code,
+        productName: 'Local namkeen',
+        basis: Basis.per100g,
+        nutrients: const [],
+      );
+      await repo.saveObservation(manual);
+      source.result = const LookupNotFound();
+      final r = await service.lookup(code);
+      expect(r, isA<LookupReady>());
+      expect((r as LookupReady).fromCache, isFalse);
+      expect(r.message, isNull);
+      expect(r.product.displayName, 'Local namkeen');
+    },
+  );
+
+  test('corrections are stored per observation', () async {
+    final saved = await repo.saveObservation(observation());
+    await repo.saveCorrections(saved, const [
+      FieldCorrection(field: 'sugars', extracted: '52 g', corrected: '25 g'),
+    ]);
+    await repo.saveCorrections(saved, const []);
+    expect(repo.corrections[saved.observationId], hasLength(1));
   });
 
   test('not found and never saved', () async {

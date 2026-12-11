@@ -1,3 +1,4 @@
+import '../acquisition/label_entry.dart';
 import '../acquisition/observation.dart';
 import '../nutrition/category.dart';
 import '../nutrition/grading.dart';
@@ -14,6 +15,9 @@ class MemoryProductRepository implements ProductRepository {
   final _scores = <int, GradeResult>{};
   final _scans = <({int productId, int observationId, DateTime at})>[];
   var _nextId = 1;
+
+  /// Corrections saved per observation id, for tests.
+  final corrections = <int, List<FieldCorrection>>{};
 
   /// All observations ever saved, for tests.
   int get observationCount => _observations.length;
@@ -88,6 +92,17 @@ class MemoryProductRepository implements ProductRepository {
       observationId: product.observationId,
       at: _clock(),
     ));
+  }
+
+  @override
+  Future<void> saveCorrections(
+    SavedProduct product,
+    List<FieldCorrection> corrections,
+  ) async {
+    if (corrections.isEmpty) return;
+    this.corrections
+        .putIfAbsent(product.observationId, () => [])
+        .addAll(corrections);
   }
 
   @override

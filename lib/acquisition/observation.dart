@@ -19,6 +19,11 @@ class Observation {
     this.nonNutritiveSweeteners,
     this.ingredientsText,
     this.imageUrl,
+    this.packSize,
+    this.packUnit,
+    this.offAdditiveTags = const [],
+    this.offAllergenTags = const [],
+    this.offTraceTags = const [],
     this.rawJson,
   });
 
@@ -37,6 +42,17 @@ class Observation {
   final int? nonNutritiveSweeteners;
   final String? ingredientsText;
   final String? imageUrl;
+
+  /// Net quantity of the pack, e.g. 52 (g).
+  final double? packSize;
+
+  /// `g` or `ml`.
+  final String? packUnit;
+
+  /// Open Food Facts' own analysis, e.g. `en:e322`, `en:milk`.
+  final List<String> offAdditiveTags;
+  final List<String> offAllergenTags;
+  final List<String> offTraceTags;
 
   /// Values exactly as read from the source.
   final List<RawNutrient> nutrients;
@@ -71,6 +87,10 @@ class Observation {
       '${fvlPercent ?? ''}',
       '${nonNutritiveSweeteners ?? ''}',
       ingredientsText ?? '',
+      '${packSize ?? ''}${packUnit ?? ''}',
+      offAdditiveTags.join(','),
+      offAllergenTags.join(','),
+      offTraceTags.join(','),
       values.join(','),
     ].join('|');
   }

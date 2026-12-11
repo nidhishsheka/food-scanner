@@ -11,7 +11,7 @@ import 'product_source.dart';
 const _isWeb = bool.fromEnvironment('dart.library.js_interop');
 
 /// Open Food Facts API v2 client. docs/ARCHITECTURE.md "Network".
-class OffClient implements ProductSource {
+class OffClient implements ProductSource, ProductSearch {
   OffClient({
     http.Client? client,
     this.baseUrl = 'https://world.openfoodfacts.org',
@@ -78,6 +78,62 @@ class OffClient implements ProductSource {
       OffNotFound() => const LookupNotFound(),
     };
   }
+
+  Uri searchUri(String categoryTag, {int pageSize = 24}) =>
+      Uri.parse('$baseUrl/api/v2/search').replace(
+        queryParameters: {
+          'categories_tags': categoryTag,
+          'countries_tags': 'en:india',
+          'sort_by': 'nutriscore_score',
+          'page_size': '$pageSize',
+          'fields': offFields.join(','),
+        },
+      );
+
+  @override
+  Future<SearchResult> searchCategory(String categoryTag) async {
+    final http.Response response;
+    try {
+      response = await _client
+          .get(searchUri(categoryTag), headers: _headers)
+          .timeout(timeout * 2);
+    } on TimeoutException {
+      return const SearchFailed('Open Food Facts took too long to respond.');
+    } on SocketException {
+      return const SearchFailed('No internet connection.', offline: true);
+    } on http.ClientException {
+      return const SearchFailed('No internet connection.', offline: true);
+    }
+    if (response.statusCode != 200) {
+      return SearchFailed(
+        'Open Food Facts returned an error (${response.statusCode}).',
+      );
+    }
+    try {
+      final body = jsonDecode(utf8.decode(response.bodyBytes));
+      if (body is! Map<String, dynamic>) {
+        return const SearchFailed('Open Food Facts sent an unexpected answer.');
+      }
+      final now = _clock().toUtc();
+      final products = [
+        for (final p in (body['products'] as List?) ?? const [])
+          if (p is Map<String, dynamic>)
+            parseOffProduct(p, fetchedAt: now, code: p['code']?.toString()),
+      ];
+      return SearchFound(
+        products,
+        total: (body['count'] as num?)?.toInt() ?? products.length,
+      );
+    } on FormatException {
+      return const SearchFailed('Open Food Facts sent an unreadable answer.');
+    }
+  }
+
+  Map<String, String> get _headers => {
+    // Open Food Facts accepts X-User-Agent from browsers.
+    if (_isWeb) 'X-User-Agent': userAgent else 'User-Agent': userAgent,
+    'Accept': 'application/json',
+  };
 
   void close() => _client.close();
 }

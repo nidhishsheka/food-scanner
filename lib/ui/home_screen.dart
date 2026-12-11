@@ -4,6 +4,7 @@ import '../app/lookup_service.dart';
 import '../data/product_repository.dart';
 import 'app.dart';
 import 'format.dart';
+import 'label_flow.dart';
 import 'not_found_screen.dart';
 import 'result_screen.dart';
 import 'scanner_screen.dart';
@@ -17,7 +18,7 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with RouteAware {
   final _barcode = TextEditingController();
   List<HistoryEntry> _history = const [];
   bool _busy = false;
@@ -26,14 +27,22 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route != null) routeObserver.subscribe(this, route);
     if (!_loaded) {
       _loaded = true;
       _refreshHistory();
     }
   }
 
+  /// Back on the home screen, however we got here (a screen may have been
+  /// replaced by another on the way, e.g. not found → label → result).
+  @override
+  void didPopNext() => _refreshHistory();
+
   @override
   void dispose() {
+    routeObserver.unsubscribe(this);
     _barcode.dispose();
     super.dispose();
   }
@@ -75,6 +84,7 @@ class _HomeScreenState extends State<HomeScreen> {
             builder: (_) => NotFoundScreen(barcode: barcode),
           ),
         );
+        await _refreshHistory();
       case LookupError(:final message):
         messenger.showSnackBar(
           SnackBar(
@@ -86,6 +96,11 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         );
     }
+  }
+
+  Future<void> _enterLabel() async {
+    await startLabelFlow(context);
+    if (mounted) await _refreshHistory();
   }
 
   Future<void> _open(SavedProduct product, {String? notice}) async {
@@ -135,6 +150,15 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: const Text('Look up'),
               ),
             ],
+          ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              key: const Key('enterLabelByHand'),
+              onPressed: _busy ? null : _enterLabel,
+              icon: const Icon(Icons.edit_note),
+              label: const Text('No barcode? Add a label'),
+            ),
           ),
           if (_busy)
             const Padding(

@@ -4,7 +4,7 @@ Scan a packaged food product. See what's in it, how it scores, and **why**.
 
 Built India-first: most Indian packaged foods aren't in any open database yet, so photographing the label is a core feature, not a fallback.
 
-> **Status:** Milestone 2 done — scan a barcode, get an explained grade, works offline for products you've scanned. Label photos (for products not in Open Food Facts) come in Milestone 3.
+> **Status:** Milestone 5 done. Scan a barcode and get an explained grade; if the product isn't in Open Food Facts, photograph its nutrition label (or type it in). Label-reading accuracy on real products is measured with the dataset (see `dataset/README.md`).
 
 ## Principles
 
@@ -21,10 +21,10 @@ Built India-first: most Indian packaged foods aren't in any open database yet, s
 | 0 | Setup | Repo, structure, CI | Done |
 | 1 | Groundwork | Real-product test dataset + scoring, schema, validation and architecture specs | Specs done; dataset needs collecting |
 | 2 | First end-to-end version | Barcode → Open Food Facts → explained grade, offline history | Done |
-| 3 | **Label-photo fallback (MVP)** | Photograph → extract → user verifies → graded | Next |
-| 4 | Food intelligence | Ingredients, additives, allergens, merits and demerits, polished UI | |
-| 5 | Comparison | Side-by-side, alternatives, opt-in contributions to Open Food Facts | |
-| 6 | Optional AI and release | Plain-language explanations, docs, public release | |
+| 3 | **Label-photo fallback (MVP)** | Photograph → extract → user verifies → graded | Done; accuracy to be measured on the dataset |
+| 4 | Food intelligence | Ingredients, additives, allergens, merits and demerits, polished UI | Done |
+| 5 | Comparison | Side-by-side, alternatives, opt-in contributions to Open Food Facts | Done |
+| 6 | Optional AI and release | Plain-language explanations, docs, public release | Next |
 
 ## Project layout
 
@@ -34,6 +34,7 @@ lib/
   acquisition/   barcode, Open Food Facts, label OCR, manual entry
   nutrition/     normalisation, validation, scoring, explanation   (pure Dart)
   ingredients/   ingredient parsing, additives, allergens          (pure Dart)
+  insights/      what to watch / what's good, with references       (pure Dart)
   compare/       comparison and alternatives                       (pure Dart)
   data/          local SQLite storage
   ui/            screens and widgets
@@ -68,9 +69,11 @@ The app computes the **Nutri-Score 2023** grade (A–E) itself, from the label's
 
 Full rules: [docs/SCORING_SPEC.md](docs/SCORING_SPEC.md).
 
+Alongside the grade, each product gets "What to watch / What's good / Worth knowing", checked against published Indian reference levels (FSSAI claim levels, ICMR-NIN), plus allergens, additives (with what they do) and a portion calculator. Rules: [docs/INSIGHTS_SPEC.md](docs/INSIGHTS_SPEC.md).
+
 ## Data
 
-Product data from [Open Food Facts](https://world.openfoodfacts.org), available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). Scores and grades are this project's own analysis, not official ratings.
+Product data and the additive data set (`lib/ingredients/additive_data.g.dart`) come from [Open Food Facts](https://world.openfoodfacts.org), available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). Scores and grades are this project's own analysis, not official ratings.
 
 ## License
 

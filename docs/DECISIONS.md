@@ -67,3 +67,27 @@ FSSAI's front-of-pack thresholds are not final. The Supreme Court (26 Nov 2026) 
 **Status:** Accepted
 
 Missing required inputs are scored at their best and worst case. One grade → shown with lowered confidence; two adjacent grades → shown as a range; three or more → "Not enough data". See SCORING_SPEC.md §6.
+
+## 011 — Label-reader corrections are kept, on the device only
+
+**Status:** Accepted
+
+When a user corrects values read from a label photo, the difference (read vs confirmed, per field) is stored in `label_corrections`. It measures extraction accuracy in real use and is the groundwork for the app improving with use. Nothing is uploaded; any future sharing (e.g. to Open Food Facts) needs a separate decision and explicit user consent. The grade itself never learns: it stays a fixed, versioned formula (SCORING_SPEC.md).
+
+## 012 — Label photos are read on the device; a vision model only if measurement says so
+
+**Status:** Accepted
+
+Label photos are read with Google ML Kit text recognition on the phone, then parsed by our own deterministic table reader (`label_parser.dart`). The photo never leaves the device, there is no API cost, and it works offline. A cloud vision model stays behind the same `LabelScanner` interface as an option, to be added only if measurement on the real dataset (`scripts/evaluate_label_reader.dart`) shows local reading isn't good enough. Every read value is checked by the user before it's saved.
+
+## 013 — Insights cite published reference levels; they inform, never grade
+
+**Status:** Accepted
+
+"What to watch / What's good" use FSSAI claim conditions (what a manufacturer may claim), ICMR-NIN 2024 reference levels, EFSA additive findings and the ICMR-NIN Dietary Guidelines, and each item names its reference. No thresholds are invented. Insights never change the grade. Allergen detection is keyword-based and always tells the user to check the pack; the app never says a product is allergen-free. Additive data comes from the Open Food Facts taxonomy under the ODbL, generated, not hand-written.
+
+## 014 — Alternatives are graded by us; sharing needs consent and the user's own account
+
+**Status:** Accepted
+
+"Better options" re-grades every candidate with our own scorer so grades are comparable, and always says how many products were checked, since Open Food Facts doesn't list every product. Sharing a label with Open Food Facts is opt-in per product: the user sees exactly what will be sent, ticks consent, and signs in with their own Open Food Facts account (which the write API requires); the password is never stored. Debug builds write to the Open Food Facts test server. This implements decision 008.

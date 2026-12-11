@@ -1,6 +1,12 @@
 # Database schema
 
-**Status:** v1, implemented in `lib/data/` (Milestone 2). Local SQLite on the device.
+**Status:** v3, implemented in `lib/data/`. Local SQLite on the device.
+
+| Version | Milestone | Change |
+|---|---|---|
+| 1 | 2 | Initial tables |
+| 2 | 3 | `label_corrections` |
+| 3 | 4 | `observations.pack_size`, `pack_unit`, `off_tags_json` |
 
 ## Principles
 
@@ -49,6 +55,9 @@ One snapshot of a product's data from one source at one time.
 | `non_nutritive_sweeteners` | INTEGER NULL | |
 | `ingredients_text` | TEXT NULL | |
 | `image_url` | TEXT NULL | Front image (Open Food Facts) |
+| `pack_size` | REAL NULL | Net quantity of the pack |
+| `pack_unit` | TEXT NULL | `g` or `ml` |
+| `off_tags_json` | TEXT NULL | Open Food Facts' additive, allergen and trace tags: `{"additives": [...], "allergens": [...], "traces": [...]}` |
 | `fingerprint` | TEXT | Hash of the content; a re-scan with identical content adds no new observation |
 | `raw_json` | TEXT NULL | Original payload, for reprocessing and debugging |
 
@@ -93,6 +102,21 @@ History of what the user looked at.
 | `product_id` | INTEGER FK → products | |
 | `observation_id` | INTEGER FK → observations | The data shown at that time |
 | `scanned_at` | TEXT | |
+
+### `label_corrections`
+
+What a label reader read vs what the user confirmed. One row per field that differed. This is how extraction accuracy is measured, and the raw material for improving it later. **Stored on the device only; never uploaded.**
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | INTEGER PK | |
+| `observation_id` | INTEGER FK → observations | The confirmed observation |
+| `extractor` | TEXT | `ocr_local` or `ocr_vision` |
+| `field` | TEXT | A label field (`sugars`, `salt_or_sodium`, …), `serving_size` or `per` |
+| `extracted` | TEXT NULL | Value and unit as read, e.g. `52 g`. NULL if the reader missed the field |
+| `corrected` | TEXT NULL | Value and unit as confirmed. NULL if the user removed it |
+| `confidence` | REAL NULL | The reader's confidence in its reading |
+| `created_at` | TEXT | |
 
 ## Migrations
 

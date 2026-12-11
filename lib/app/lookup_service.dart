@@ -4,6 +4,7 @@
 import '../acquisition/barcode.dart';
 import '../acquisition/product_source.dart';
 import '../data/product_repository.dart';
+import '../nutrition/nutrient.dart';
 
 sealed class LookupOutcome {
   const LookupOutcome();
@@ -56,6 +57,11 @@ class LookupService {
         return LookupReady(saved);
 
       case LookupNotFound():
+        if (cached != null && cached.observation.source != ValueSource.off) {
+          // A label the user entered: Open Food Facts never had it.
+          await repository.recordScan(cached);
+          return LookupReady(cached);
+        }
         if (cached != null) {
           await repository.recordScan(cached);
           return LookupReady(

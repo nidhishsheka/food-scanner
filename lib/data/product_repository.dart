@@ -1,3 +1,4 @@
+import '../acquisition/label_entry.dart';
 import '../acquisition/observation.dart';
 import '../nutrition/category.dart';
 import '../nutrition/grading.dart';
@@ -60,6 +61,13 @@ abstract interface class ProductRepository {
   Future<void> saveScore(SavedProduct product, GradeResult result);
 
   Future<void> recordScan(SavedProduct product);
+
+  /// Stores what a label reader got wrong, for measuring and improving it.
+  /// Local only; never uploaded.
+  Future<void> saveCorrections(
+    SavedProduct product,
+    List<FieldCorrection> corrections,
+  );
 
   /// Most recent first, one entry per product.
   Future<List<HistoryEntry>> history({int limit = 50});

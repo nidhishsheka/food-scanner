@@ -173,6 +173,18 @@
     "ingredients_text": "apple, milk, eggs, palm oil, coloring: curcumin, emulsifier: soy lecithin",
     "ingredients_non_nutritive_sweeteners_n": 0,
     "product_quantity": 100,
-    "product_quantity_unit": "g"
+    "product_quantity_unit": "g",
+    "additives_tags": [
+      "en:e100",
+      "en:e322",
+      "en:e322i"
+    ],
+    "allergens_tags": [
+      "en:apple",
+      "en:eggs",
+      "en:milk",
+      "en:soybeans"
+    ],
+    "traces_tags": []
   }
 }

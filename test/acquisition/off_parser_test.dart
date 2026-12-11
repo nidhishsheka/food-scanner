@@ -61,6 +61,12 @@ void main() {
       expect(o.observedAt, fetchedAt);
       expect(o.rawJson, isNotNull);
       expect(o.nutrients.every((n) => n.source == ValueSource.off), isTrue);
+      expect(o.packSize, 100);
+      expect(o.packUnit, 'g');
+      expect(o.offAdditiveTags, ['en:e100', 'en:e322', 'en:e322i']);
+      expect(o.offAllergenTags, contains('en:milk'));
+      expect(o.offTraceTags, isEmpty);
+      expect(o.ingredientsText, contains('soy lecithin'));
     });
 
     test('found: nutrients normalise to the right values', () {

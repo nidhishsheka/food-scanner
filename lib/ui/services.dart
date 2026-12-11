@@ -1,14 +1,32 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../acquisition/label_scanner.dart';
+import '../acquisition/off_contributor.dart';
+import '../app/alternatives_service.dart';
 import '../app/lookup_service.dart';
 import '../data/product_repository.dart';
 
 /// Everything screens need, created once in main.dart (or a test).
 class AppServices {
-  const AppServices({required this.repository, required this.lookup});
+  const AppServices({
+    required this.repository,
+    required this.lookup,
+    this.labelScanner,
+    this.alternatives,
+    this.contributor,
+  });
 
   final ProductRepository repository;
   final LookupService lookup;
+
+  /// Null where photo reading isn't available (web, desktop).
+  final LabelScanner? labelScanner;
+
+  /// Null hides "Better options".
+  final AlternativesService? alternatives;
+
+  /// Null hides "Share with Open Food Facts".
+  final Contributor? contributor;
 }
 
 /// Makes [AppServices] available below it in the widget tree.

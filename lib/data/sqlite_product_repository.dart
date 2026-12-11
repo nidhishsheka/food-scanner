@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
+import '../acquisition/label_entry.dart';
 import '../acquisition/observation.dart';
 import '../nutrition/category.dart';
 import '../nutrition/grading.dart';
@@ -11,7 +12,7 @@ import '../nutrition/nutrition_facts.dart';
 import 'product_repository.dart';
 import 'score_json.dart';
 
-const _schemaVersion = 1;
+const _schemaVersion = 3;
 
 /// SQLite implementation of docs/DATABASE_SCHEMA.md.
 class SqliteProductRepository implements ProductRepository {
@@ -107,6 +108,26 @@ class SqliteProductRepository implements ProductRepository {
         ..execute('CREATE INDEX idx_scans_time ON scans(scanned_at)');
       await batch.commit(noResult: true);
     }
+    if (from < 2 && to >= 2) {
+      await db.execute('''
+        CREATE TABLE label_corrections (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          observation_id INTEGER NOT NULL REFERENCES observations(id),
+          extractor TEXT NOT NULL,
+          field TEXT NOT NULL,
+          extracted TEXT,
+          corrected TEXT,
+          confidence REAL,
+          created_at TEXT NOT NULL
+        )''');
+    }
+    if (from < 3 && to >= 3) {
+      final batch = db.batch()
+        ..execute('ALTER TABLE observations ADD COLUMN pack_size REAL')
+        ..execute('ALTER TABLE observations ADD COLUMN pack_unit TEXT')
+        ..execute('ALTER TABLE observations ADD COLUMN off_tags_json TEXT');
+      await batch.commit(noResult: true);
+    }
   }
 
   String _now() => _clock().toUtc().toIso8601String();
@@ -169,6 +190,12 @@ class SqliteProductRepository implements ProductRepository {
     List<RawNutrient> nutrients,
   ) {
     final categories = row['categories_json'] as String?;
+    final tagsJson = row['off_tags_json'] as String?;
+    final tags = tagsJson == null
+        ? const <String, dynamic>{}
+        : jsonDecode(tagsJson) as Map<String, dynamic>;
+    List<String> tagList(String key) =>
+        ((tags[key] as List?) ?? const []).cast<String>();
     return Observation(
       source: ValueSource.fromId(row['source']! as String),
       observedAt: DateTime.parse(row['observed_at']! as String),
@@ -185,6 +212,11 @@ class SqliteProductRepository implements ProductRepository {
       nonNutritiveSweeteners: row['non_nutritive_sweeteners'] as int?,
       ingredientsText: row['ingredients_text'] as String?,
       imageUrl: row['image_url'] as String?,
+      packSize: (row['pack_size'] as num?)?.toDouble(),
+      packUnit: row['pack_unit'] as String?,
+      offAdditiveTags: tagList('additives'),
+      offAllergenTags: tagList('allergens'),
+      offTraceTags: tagList('traces'),
       rawJson: row['raw_json'] as String?,
       nutrients: nutrients,
     );
@@ -251,6 +283,13 @@ class SqliteProductRepository implements ProductRepository {
         'non_nutritive_sweeteners': o.nonNutritiveSweeteners,
         'ingredients_text': o.ingredientsText,
         'image_url': o.imageUrl,
+        'pack_size': o.packSize,
+        'pack_unit': o.packUnit,
+        'off_tags_json': jsonEncode({
+          'additives': o.offAdditiveTags,
+          'allergens': o.offAllergenTags,
+          'traces': o.offTraceTags,
+        }),
         'fingerprint': o.fingerprint,
         'raw_json': o.rawJson,
       });
@@ -315,6 +354,28 @@ class SqliteProductRepository implements ProductRepository {
       'observation_id': product.observationId,
       'scanned_at': _now(),
     });
+  }
+
+  @override
+  Future<void> saveCorrections(
+    SavedProduct product,
+    List<FieldCorrection> corrections,
+  ) async {
+    if (corrections.isEmpty) return;
+    final batch = _db.batch();
+    final now = _now();
+    for (final c in corrections) {
+      batch.insert('label_corrections', {
+        'observation_id': product.observationId,
+        'extractor': product.observation.source.id,
+        'field': c.field,
+        'extracted': c.extracted,
+        'corrected': c.corrected,
+        'confidence': c.confidence,
+        'created_at': now,
+      });
+    }
+    await batch.commit(noResult: true);
   }
 
   @override
