@@ -18,7 +18,7 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> with RouteAware {
+class _HomeScreenState extends State<HomeScreen> {
   final _barcode = TextEditingController();
   List<HistoryEntry> _history = const [];
   bool _busy = false;
@@ -27,22 +27,14 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final route = ModalRoute.of(context);
-    if (route != null) routeObserver.subscribe(this, route);
     if (!_loaded) {
       _loaded = true;
       _refreshHistory();
     }
   }
 
-  /// Back on the home screen, however we got here (a screen may have been
-  /// replaced by another on the way, e.g. not found → label → result).
-  @override
-  void didPopNext() => _refreshHistory();
-
   @override
   void dispose() {
-    routeObserver.unsubscribe(this);
     _barcode.dispose();
     super.dispose();
   }
