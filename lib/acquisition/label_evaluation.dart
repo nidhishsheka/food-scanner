@@ -61,7 +61,7 @@ List<Map<String, String>> parseCsv(String text) {
 
 /// Dataset column for each field, in the units the reader reports
 /// (energy in kcal, sodium in mg).
-const _columns = {
+const datasetColumns = {
   LabelField.protein: 'protein_g',
   LabelField.carbohydrates: 'carbohydrate_g',
   LabelField.sugars: 'total_sugars_g',
@@ -79,7 +79,7 @@ Map<LabelField, double> truthFromRow(Map<String, String> row) {
   final kcal = n('energy_kcal') ?? n('energy_kj')?.let((kj) => kj / 4.184);
   return {
     LabelField.energy: ?kcal,
-    for (final e in _columns.entries) e.key: ?n(e.value),
+    for (final e in datasetColumns.entries) e.key: ?n(e.value),
   };
 }
 

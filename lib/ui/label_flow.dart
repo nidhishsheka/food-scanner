@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../acquisition/label_entry.dart';
 import '../acquisition/label_scanner.dart';
+import '../acquisition/observation.dart';
 import '../acquisition/ocr_text.dart';
 import '../nutrition/category.dart';
 import 'label_entry_screen.dart';
@@ -23,6 +24,8 @@ Future<void> startLabelFlow(
   String? name,
   String? brand,
   ScoringCategory? category,
+  List<String> claims = const [],
+  Observation? reference,
 }) async {
   final scanner = Services.of(context).labelScanner;
   final navigator = Navigator.of(context);
@@ -36,13 +39,17 @@ Future<void> startLabelFlow(
   LabelEntryScreen screen({
     LabelExtraction? extraction,
     List<OcrLine> lines = const [],
+    String? photoPath,
   }) => LabelEntryScreen(
+    photoPath: photoPath,
+    reference: reference,
     barcode: barcode,
     extraction: extraction,
     recognizedLines: lines,
     initialName: name,
     initialBrand: brand,
     initialCategory: category,
+    initialClaims: claims,
   );
 
   if (scanner == null) {
@@ -128,5 +135,7 @@ Future<void> startLabelFlow(
       ),
     );
   }
-  await open(screen(extraction: result.extraction, lines: result.lines));
+  await open(
+    screen(extraction: result.extraction, lines: result.lines, photoPath: path),
+  );
 }

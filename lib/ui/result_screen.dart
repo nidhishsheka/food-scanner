@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../acquisition/off_contribution_fields.dart';
 import '../ai/facts_sheet.dart';
+import '../audit/claims.dart';
+import '../audit/label_audit.dart';
 import '../ai/prompts.dart' show promptVersion;
 import '../data/product_repository.dart';
 import '../ingredients/analysis.dart';
@@ -19,6 +21,7 @@ import 'format.dart';
 import 'label_flow.dart';
 import 'services.dart';
 import 'widgets/ai_section.dart';
+import 'widgets/audit_section.dart';
 import 'widgets/alternatives_section.dart';
 import 'widgets/insight_widgets.dart';
 import 'widgets/result_sections.dart';
@@ -76,6 +79,26 @@ class _ResultScreenState extends State<ResultScreen> {
     );
   }
 
+  /// Photograph or type this product's label, pre-filled with what's known.
+  void _addLabel(BuildContext context, GradeResult result) {
+    final o = _product.observation;
+    startLabelFlow(
+      context,
+      barcode: _product.barcode,
+      replace: true,
+      name: o.productName,
+      brand: o.brand,
+      claims: o.claims,
+      reference: o.source == ValueSource.off ? o : null,
+      category:
+          _product.categoryOverride ??
+          (result.category.source == CategorySource.offTags &&
+                  result.category.category != ScoringCategory.general
+              ? result.category.category
+              : null),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -103,6 +126,13 @@ class _ResultScreenState extends State<ResultScreen> {
       ingredients: text == null || text.trim().isEmpty ? null : analysis,
       packSize: o.packSize,
       packUnit: o.packUnit,
+    );
+    final audit = auditLabel(
+      facts: facts,
+      issues: result.issues,
+      claims: [for (final id in o.claims) ?Claim.fromId(id)],
+      ingredients: text == null || text.trim().isEmpty ? null : analysis,
+      oilOrFat: result.category.category == ScoringCategory.fatsOilsNutsSeeds,
     );
 
     return Scaffold(
@@ -191,25 +221,35 @@ class _ResultScreenState extends State<ResultScreen> {
                   'score. Saved for this product on your phone.',
                 ),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: () => startLabelFlow(
-                  context,
-                  barcode: _product.barcode,
-                  replace: true,
-                  name: o.productName,
-                  brand: o.brand,
-                  category:
-                      _product.categoryOverride ??
-                      (result.category.source == CategorySource.offTags &&
-                              result.category.category !=
-                                  ScoringCategory.general
-                          ? result.category.category
-                          : null),
-                ),
+                onTap: () => _addLabel(context, result),
               ),
             ),
           ],
+          if (services.benchmark != null)
+            FutureBuilder<bool>(
+              future: services.benchmark!.enabled(),
+              builder: (context, on) => on.data != true
+                  ? const SizedBox.shrink()
+                  : Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Card(
+                        child: ListTile(
+                          key: const Key('benchmarkCapture'),
+                          leading: const Icon(Icons.science_outlined),
+                          title: const Text('Benchmark: photograph this label'),
+                          subtitle: const Text(
+                            'Photo of the nutrition table, then check every '
+                            'value against the pack before saving.',
+                          ),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => _addLabel(context, result),
+                        ),
+                      ),
+                    ),
+            ),
           const SizedBox(height: 8),
           InsightsCard(insights: insights),
+          AuditSection(report: audit),
           if (services.ai != null)
             ListenableBuilder(
               listenable: services.ai!,

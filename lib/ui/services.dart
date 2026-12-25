@@ -5,6 +5,7 @@ import '../acquisition/off_contributor.dart';
 import '../app/alternatives_service.dart';
 import '../app/lookup_service.dart';
 import '../data/product_repository.dart';
+import '../data/benchmark_store.dart';
 import 'ai_controller.dart';
 
 /// Everything screens need, created once in main.dart (or a test).
@@ -16,6 +17,7 @@ class AppServices {
     this.alternatives,
     this.contributor,
     this.ai,
+    this.benchmark,
     this.appVersion = '0.0.0',
   });
 
@@ -33,6 +35,9 @@ class AppServices {
 
   /// Optional AI explanations. Null hides them entirely.
   final AiController? ai;
+
+  /// Benchmark capture; null where photos can't be stored (web).
+  final BenchmarkStore? benchmark;
 
   final String appVersion;
 }

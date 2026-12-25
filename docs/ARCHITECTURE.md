@@ -29,6 +29,7 @@ One Flutter app. No backend (DECISIONS.md 002). Everything works offline once a 
 | `ingredients/` | Yes | `nutrition/` |
 | `insights/` | Yes | `nutrition/`, `ingredients/` |
 | `compare/` | Yes | `nutrition/`, `ingredients/`, `insights/` |
+| `audit/` | Yes | `nutrition/`, `ingredients/` |
 | `ai/` | Yes (no Flutter; `ai_client.dart` uses `http`) | `nutrition/`, `ingredients/`, `insights/`, `http` |
 | `acquisition/` | No | `nutrition/`, `http`, camera/OCR plugins |
 | `data/` | No | `nutrition/`, `acquisition/` models, `ai/` settings, `sqflite`, `flutter_secure_storage` |
@@ -127,6 +128,7 @@ Plain Flutter: `StatefulWidget`s and one `AppServices` object passed down throug
 | Label photos | `image_picker` + `google_mlkit_text_recognition` (Android/iOS; on-device). Behind the `LabelScanner` interface |
 | AI settings | `flutter_secure_storage` (Keychain / Android Keystore) |
 | Opening feedback email / links | `url_launcher` |
+| Exporting benchmark records | `share_plus` (records kept as files by `FileBenchmarkStore`) |
 
 ## Testing
 

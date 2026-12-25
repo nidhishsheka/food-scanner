@@ -24,6 +24,7 @@ class Observation {
     this.offAdditiveTags = const [],
     this.offAllergenTags = const [],
     this.offTraceTags = const [],
+    this.claims = const [],
     this.rawJson,
   });
 
@@ -53,6 +54,10 @@ class Observation {
   final List<String> offAdditiveTags;
   final List<String> offAllergenTags;
   final List<String> offTraceTags;
+
+  /// Nutrition claims on the pack, as `Claim` ids (`lib/audit/claims.dart`),
+  /// from Open Food Facts labels or a photo of the front.
+  final List<String> claims;
 
   /// Values exactly as read from the source.
   final List<RawNutrient> nutrients;
@@ -91,6 +96,7 @@ class Observation {
       offAdditiveTags.join(','),
       offAllergenTags.join(','),
       offTraceTags.join(','),
+      claims.join(','),
       values.join(','),
     ].join('|');
   }

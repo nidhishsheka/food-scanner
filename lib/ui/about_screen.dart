@@ -1,9 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../app/feedback.dart';
 import '../insights/insights.dart' show insightsVersion;
 import '../nutrition/grading.dart' show algorithmVersion;
-import '../app/feedback.dart';
 import 'app.dart';
+import 'benchmark_section.dart';
 import 'feedback_sheet.dart';
 import 'services.dart';
 
@@ -73,6 +74,8 @@ class AboutScreen extends StatelessWidget {
           SelectableText(repositoryUrl, style: theme.textTheme.bodyMedium),
           para('Open source. Code licensed under the MIT License.'),
           const SizedBox(height: 8),
+          const BenchmarkSection(),
+          const SizedBox(height: 16),
           FilledButton.tonalIcon(
             key: const Key('aboutFeedback'),
             onPressed: () => showFeedbackSheet(context),

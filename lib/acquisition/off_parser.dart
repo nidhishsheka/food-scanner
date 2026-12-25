@@ -3,6 +3,7 @@
 
 import 'dart:convert';
 
+import '../audit/claims.dart';
 import '../nutrition/category.dart';
 import '../nutrition/nutrient.dart';
 import '../nutrition/nutrition_facts.dart';
@@ -31,6 +32,7 @@ const offFields = [
   'additives_tags',
   'allergens_tags',
   'traces_tags',
+  'labels_tags',
 ];
 
 sealed class OffParseResult {
@@ -182,6 +184,12 @@ Observation parseOffProduct(
     offAdditiveTags: tagList('additives_tags'),
     offAllergenTags: tagList('allergens_tags'),
     offTraceTags: tagList('traces_tags'),
+    claims: [
+      for (final c in claimsFromText(
+        tagList('labels_tags').map(claimTextFromTag).join('\n'),
+      ))
+        c.id,
+    ],
     rawJson: rawJson,
   );
 }

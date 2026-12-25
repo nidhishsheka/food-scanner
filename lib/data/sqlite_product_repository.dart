@@ -217,6 +217,7 @@ class SqliteProductRepository implements ProductRepository {
       offAdditiveTags: tagList('additives'),
       offAllergenTags: tagList('allergens'),
       offTraceTags: tagList('traces'),
+      claims: tagList('claims'),
       rawJson: row['raw_json'] as String?,
       nutrients: nutrients,
     );
@@ -289,6 +290,7 @@ class SqliteProductRepository implements ProductRepository {
           'additives': o.offAdditiveTags,
           'allergens': o.offAllergenTags,
           'traces': o.offTraceTags,
+          'claims': o.claims,
         }),
         'fingerprint': o.fingerprint,
         'raw_json': o.rawJson,

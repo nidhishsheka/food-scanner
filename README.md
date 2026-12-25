@@ -4,7 +4,7 @@ Scan a packaged food product. See what's in it, how it scores, and **why**.
 
 Built India-first: most Indian packaged foods aren't in any open database yet, so photographing the label is a core feature, not a fallback.
 
-> **Status:** 0.7.0, in testing with real users (Android APK). Still to do before a public release: measuring label-reading accuracy on real photos (`dataset/README.md`) and choosing a final name.
+> **Status:** 0.8.0, in testing with real users (Android APK). Next: the IPFB-100 benchmark, measuring label reading, grades and the label check on 100 real Indian products (`dataset/README.md`), and choosing a final name.
 
 ## What it does
 
@@ -15,10 +15,12 @@ Built India-first: most Indian packaged foods aren't in any open database yet, s
 - **Ingredients:** allergens, additives (724, with their function), sugars under other names, palm oil.
 - **How much are you having?** Per serving, pack, 100 g or any amount, with % of the daily reference.
 - **Not in Open Food Facts, or values missing?** Photograph the label (read on the phone) or type it in; you check every value. The name and brand can be read from a photo of the front, and the kind of product (drink, oil, cheese…) is worked out from the name.
+- **Label check:** does the label add up, and do claims like "high protein", "low fat" or "no added sugar" meet the FSSAI conditions? Flags show the numbers and the rule.
 - **Compare** two products and **find better options** in the same category.
 - **Share** labels you entered with Open Food Facts (opt-in, your own account).
 - **In plain words** *(optional AI)*: explanations and questions answered by the AI service you choose, from the product's facts only, with invented numbers flagged. Off by default.
 
+- **Benchmark mode:** labels you check are kept as test cases, exported and evaluated against the reader (`scripts/evaluate_benchmark.dart`).
 - **Feedback** from any result, with the product and what the app showed filled in.
 
 No account, no ads, no analytics of its own. See [PRIVACY.md](PRIVACY.md).

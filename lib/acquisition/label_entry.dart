@@ -86,6 +86,7 @@ class LabelDraft {
     this.values = const {},
     this.ingredientsText = '',
     this.packSize,
+    this.claims = const [],
   });
 
   /// Pre-fills a draft from an extraction.
@@ -121,6 +122,9 @@ class LabelDraft {
   /// Net quantity of the pack, in [servingUnit]. Optional.
   final double? packSize;
 
+  /// Claim ids found on the front of the pack (`lib/audit/claims.dart`).
+  final List<String> claims;
+
   LabelDraft copyWith({
     String? productName,
     String? brand,
@@ -132,6 +136,7 @@ class LabelDraft {
     Map<LabelField, double>? values,
     String? ingredientsText,
     double? Function()? packSize,
+    List<String>? claims,
   }) => LabelDraft(
     productName: productName ?? this.productName,
     brand: brand ?? this.brand,
@@ -144,6 +149,7 @@ class LabelDraft {
     values: values ?? this.values,
     ingredientsText: ingredientsText ?? this.ingredientsText,
     packSize: packSize != null ? packSize() : this.packSize,
+    claims: claims ?? this.claims,
   );
 
   /// Whether the product is a liquid, judged from the basis or serving unit.
@@ -271,6 +277,7 @@ ConfirmedLabel confirmLabel(
         : d.ingredientsText.trim(),
     packSize: d.packSize,
     packUnit: d.packSize == null ? null : (d.isLiquid ? 'ml' : 'g'),
+    claims: d.claims,
     nutrients: nutrients,
   );
 

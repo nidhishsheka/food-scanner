@@ -7,7 +7,14 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-const pureModules = ['nutrition', 'ingredients', 'insights', 'compare', 'ai'];
+const pureModules = [
+  'nutrition',
+  'ingredients',
+  'insights',
+  'compare',
+  'ai',
+  'audit',
+];
 
 const forbiddenImports = [
   'package:flutter/',

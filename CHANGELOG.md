@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.8.0 — Benchmark and label check
+
+- **Label check** on every result (docs/LABEL_AUDIT_SPEC.md, decision 020):
+  - The label's numbers checked against each other (energy against protein, carbohydrate and fat; salt against sodium; sugars against carbohydrate, and so on), in plain words.
+  - Nutrition claims checked against FSSAI Advertising and Claims Regulations 2018, Schedule I: sugar/fat/sodium free and low, low calorie, source of and high in protein and fibre, trans fat free, and "no added sugar" against the ingredients. Each shows the value and the rule.
+  - "The label adds up" when nothing is wrong. Flags say rounding, printing or reading errors are possible.
+- **Claims** read from Open Food Facts labels and from the front-of-pack photo ("Read name, brand and claims from the front"); detected claims show as chips you can remove.
+- **Benchmark mode** (About → Help build the benchmark, decision 019): each label you photograph and check is kept with its photo, what the reader saw, your checked values and Open Food Facts' values. Export records and photos from About.
+  - On results, "Benchmark: photograph this label" adds products already in Open Food Facts to the benchmark.
+- **`scripts/evaluate_benchmark.dart`** writes `dataset/REPORT.md`, covering app exports and the CSV rows together:
+  - per-field accuracy and typical error size;
+  - whether the reader's confidence matches how often it's right;
+  - the grade from read values against the grade from checked values;
+  - how often the label check catches misreads;
+  - how often Open Food Facts agrees with the pack.
+- `dataset/README.md` rewritten for IPFB-100.
+
 ## 0.7.0 — Tester build
 
 - **Score out of 100** next to the grade, on the result, history, comparison and better options. It's the Nutri-Score points on a 0–100 scale, banded so it always matches the letter (A 80–100, B 60–79, C 40–59, D 20–39, E 0–19). Missing values give a range ("38–55/100"). Decision 016, SCORING_SPEC §11.

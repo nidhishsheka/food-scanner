@@ -3,9 +3,12 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../acquisition/benchmark.dart';
 import '../acquisition/label_entry.dart';
 import '../acquisition/label_scanner.dart';
+import '../acquisition/observation.dart';
 import '../acquisition/ocr_text.dart';
+import '../audit/claims.dart';
 import '../nutrition/category.dart';
 import '../nutrition/grading.dart';
 import '../nutrition/normalize.dart';
@@ -29,6 +32,9 @@ class LabelEntryScreen extends StatefulWidget {
     this.initialName,
     this.initialBrand,
     this.initialCategory,
+    this.initialClaims = const [],
+    this.photoPath,
+    this.reference,
   });
 
   final String? barcode;
@@ -37,6 +43,13 @@ class LabelEntryScreen extends StatefulWidget {
   final String? initialName;
   final String? initialBrand;
   final ScoringCategory? initialCategory;
+  final List<String> initialClaims;
+
+  /// The nutrition-table photo, kept for the benchmark when it's on.
+  final String? photoPath;
+
+  /// What Open Food Facts had for this barcode, for the benchmark.
+  final Observation? reference;
 
   /// When set, the form is pre-filled and the user checks it.
   final LabelExtraction? extraction;
@@ -58,6 +71,8 @@ class _LabelEntryScreenState extends State<LabelEntryScreen> {
   late final TextEditingController _ingredients;
   bool _readingIngredients = false;
   bool _readingName = false;
+  String? _frontPhoto;
+  List<OcrLine> _frontLines = const [];
   late final Map<LabelField, TextEditingController> _fields;
   final _invalid = <LabelField>{};
   ScoringCategory? _category;
@@ -81,6 +96,9 @@ class _LabelEntryScreenState extends State<LabelEntryScreen> {
       );
     }
     _category = widget.initialCategory;
+    if (widget.initialClaims.isNotEmpty) {
+      _draft = _draft.copyWith(claims: widget.initialClaims);
+    }
     _name = TextEditingController(text: _draft.productName);
     _brand = TextEditingController(text: _draft.brand);
     _serving = TextEditingController(
@@ -198,9 +216,54 @@ class _LabelEntryScreenState extends State<LabelEntryScreen> {
     await repository.saveCorrections(saved, confirmed.corrections);
     await repository.recordScan(saved);
     if (!mounted) return;
+    await _recordBenchmark(confirmed);
+    if (!mounted) return;
     await navigator.pushReplacement(
       MaterialPageRoute<void>(builder: (_) => ResultScreen(product: saved)),
     );
+  }
+
+  /// In benchmark mode, keeps what the reader saw next to the checked
+  /// values (dataset/README.md).
+  Future<void> _recordBenchmark(ConfirmedLabel confirmed) async {
+    final services = Services.of(context);
+    final store = services.benchmark;
+    if (store == null || !await store.enabled()) return;
+    final o = confirmed.observation;
+    final now = DateTime.now().toUtc();
+    final id =
+        '${o.barcode ?? 'nobarcode'}-'
+        '${now.toIso8601String().replaceAll(RegExp(r'[^0-9]'), '').substring(0, 14)}';
+    String ext(String path) {
+      final dot = path.lastIndexOf('.');
+      return dot < 0 ? '.jpg' : path.substring(dot).toLowerCase();
+    }
+
+    final photoPaths = {'nutrition': ?widget.photoPath, 'front': ?_frontPhoto};
+    final record = buildBenchmarkRecord(
+      id: id,
+      confirmed: o,
+      now: now,
+      appVersion: services.appVersion,
+      labelLines: widget.recognizedLines,
+      frontLines: _frontLines,
+      photos: {
+        for (final e in photoPaths.entries)
+          e.key: '${id}_${e.key}${ext(e.value)}',
+      },
+      category: decideCategory(
+        userOverride: _category,
+        productName: o.productName,
+        liquid: o.basis == Basis.per100ml,
+      ),
+      openFoodFacts: widget.reference,
+      corrections: confirmed.corrections.length,
+    );
+    try {
+      await store.save(record, photoPaths: photoPaths);
+    } on Exception {
+      // The product is saved either way; the benchmark is best effort.
+    }
   }
 
   Future<void> _readNamePhoto() async {
@@ -217,7 +280,19 @@ class _LabelEntryScreenState extends State<LabelEntryScreen> {
       result = const LabelScanResult(lines: []);
     }
     if (!mounted) return;
-    setState(() => _readingName = false);
+    setState(() {
+      _readingName = false;
+      _frontPhoto = path;
+      _frontLines = result.lines;
+    });
+    final found = claimsFromText(result.lines.map((l) => l.text).join('\n'));
+    if (found.isNotEmpty) {
+      setState(() {
+        _draft = _draft.copyWith(
+          claims: {..._draft.claims, for (final c in found) c.id}.toList(),
+        );
+      });
+    }
     final candidates = frontOfPackCandidates(result.lines);
     if (candidates.isEmpty) {
       messenger.showSnackBar(
@@ -383,7 +458,32 @@ class _LabelEntryScreenState extends State<LabelEntryScreen> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.photo_camera_outlined),
-                label: const Text('Read name and brand from the front'),
+                label: const Text('Read name, brand and claims from the front'),
+              ),
+            ),
+          if (_draft.claims.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Wrap(
+                spacing: 6,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text('Claims on the pack:', style: theme.textTheme.bodySmall),
+                  for (final id in _draft.claims)
+                    InputChip(
+                      key: Key('claim_$id'),
+                      label: Text(Claim.fromId(id)?.label ?? id),
+                      onDeleted: () => setState(() {
+                        _draft = _draft.copyWith(
+                          claims: [
+                            for (final c in _draft.claims)
+                              if (c != id) c,
+                          ],
+                        );
+                      }),
+                    ),
+                ],
               ),
             ),
           const SizedBox(height: 12),

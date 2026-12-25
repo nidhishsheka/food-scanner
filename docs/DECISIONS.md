@@ -116,3 +116,15 @@ Labels entered by hand and many Indian products on Open Food Facts have no categ
 
 When Open Food Facts lacks values the grade needs, the result offers "Add the missing values from the pack". The user's label is saved as a new observation for the same barcode (decision 006: nothing is overwritten). On later scans it is used as long as it has more of the values the grade needs than Open Food Facts does; once Open Food Facts is at least as complete, its data is used again.
 
+## 019 — Build the benchmark inside the app
+
+**Status:** Accepted (20 Dec 2026)
+
+A useful benchmark needs hundreds of labels; typing each into a spreadsheet and copying recognised text by hand doesn't scale. In benchmark mode, every label the user photographs and checks is kept as a record (`ipfb-1`): the photo, the recognised lines, the user's checked values as the truth, the claims, and Open Food Facts' values for the same barcode. Records stay on the phone until exported. The checked values are only as good as the checking, so 10 % of records get a second person's review against their photos (dataset/README.md). The same evaluation covers hand-entered CSV rows. Start with 100 products and grow, rather than planning 1,000 up front.
+
+## 020 — A label check that flags, never accuses
+
+**Status:** Accepted (20 Dec 2026)
+
+The app already validated labels internally but only used the results to drop bad values. Now the result shows a "Label check": consistency problems in plain words, and nutrition claims checked against FSSAI Advertising and Claims Regulations 2018, Schedule I (docs/LABEL_AUDIT_SPEC.md). Wording is deliberately neutral ("doesn't meet the FSSAI level", "doesn't add up") with the numbers and the rule shown, and a note that rounding, printing and reading errors are possible causes. Claims from photos are matched against a fixed list of wordings, shown to the user and removable before saving.
+

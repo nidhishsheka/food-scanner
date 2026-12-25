@@ -6,6 +6,7 @@ import 'package:food_scanner/ai/ai_client.dart';
 import 'package:food_scanner/ai/ai_settings.dart';
 import 'package:food_scanner/ai/prompts.dart';
 import 'package:food_scanner/ai/settings_store.dart';
+import 'package:food_scanner/data/benchmark_store.dart';
 import 'package:food_scanner/ui/ai_controller.dart';
 import 'package:food_scanner/app/alternatives_service.dart';
 import 'package:food_scanner/acquisition/product_source.dart';
@@ -32,6 +33,7 @@ AppServices testServices({
   bool alternatives = false,
   Contributor? contributor,
   AiController? ai,
+  BenchmarkStore? benchmark,
 }) {
   final repo = repository ?? MemoryProductRepository();
   return AppServices(
@@ -43,6 +45,7 @@ AppServices testServices({
         : null,
     contributor: contributor,
     ai: ai,
+    benchmark: benchmark,
     appVersion: '0.6.0',
   );
 }

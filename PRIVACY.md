@@ -7,6 +7,7 @@ Food Scanner has no account, no ads, no analytics of its own and no server of it
 - Your scan history, products you entered, categories you changed and corrections to label readings (SQLite database in the app's storage; deleted when you uninstall).
 - Label photos. They are read on the phone (Google ML Kit text recognition) and not stored or uploaded by the app.
 - AI settings and API key, in the phone's secure storage (Keychain / Android Keystore).
+- Benchmark records (only if you turn benchmark mode on): label photos, the text read from them and the values you checked. They stay on the phone until you export them yourself, and "Delete records" removes them.
 
 In the web preview, history is kept in memory and gone when you close the tab.
 
