@@ -46,11 +46,18 @@ String categoryTagLabel(String tag) {
   return words.isEmpty ? tag : '${words[0].toUpperCase()}${words.substring(1)}';
 }
 
-GradeResult gradeObservation(Observation o, {ScoringCategory? override}) =>
-    gradeProduct(
-      normalize(o.toNutritionInput()),
-      decideCategory(userOverride: override, offTags: o.categoriesTags),
-    );
+GradeResult gradeObservation(Observation o, {ScoringCategory? override}) {
+  final facts = normalize(o.toNutritionInput());
+  return gradeProduct(
+    facts,
+    decideCategory(
+      userOverride: override,
+      offTags: o.categoriesTags,
+      productName: o.productName,
+      liquid: facts.isLiquid,
+    ),
+  );
+}
 
 class AlternativesService {
   const AlternativesService({required this.repository, this.search});

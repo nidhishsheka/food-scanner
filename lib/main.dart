@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'acquisition/mlkit_label_scanner.dart';
+import 'data/secure_ai_settings_store.dart';
 import 'acquisition/off_client.dart';
 import 'acquisition/off_contributor.dart';
 import 'app/alternatives_service.dart';
@@ -9,10 +10,11 @@ import 'app/lookup_service.dart';
 import 'data/memory_product_repository.dart';
 import 'data/product_repository.dart';
 import 'data/sqlite_product_repository.dart';
+import 'ui/ai_controller.dart';
 import 'ui/app.dart';
 import 'ui/services.dart';
 
-const appVersion = '0.5.0';
+const appVersion = '0.7.0';
 
 /// ML Kit text recognition runs on Android and iOS only.
 bool get _canReadLabels =>
@@ -27,6 +29,9 @@ Future<void> main() async {
       ? MemoryProductRepository()
       : await SqliteProductRepository.open();
   final off = OffClient();
+  // Optional AI explanations: off until the user sets them up.
+  final aiStore = SecureAiSettingsStore();
+  final ai = AiController(store: aiStore, settings: await aiStore.load());
   runApp(
     FoodScannerApp(
       services: AppServices(
@@ -39,6 +44,8 @@ Future<void> main() async {
           release: kReleaseMode,
           appVersion: appVersion,
         ),
+        ai: ai,
+        appVersion: appVersion,
       ),
     ),
   );

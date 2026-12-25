@@ -36,10 +36,14 @@ class HistoryEntry {
     required this.product,
     required this.scannedAt,
     this.gradeLabel,
+    this.scoreLabel,
   });
 
   final SavedProduct product;
   final DateTime scannedAt;
+
+  /// 0–100 score shown at the time, e.g. "62" or "38–55".
+  final String? scoreLabel;
 
   /// Grade shown at the time, e.g. "C" or "C–D". Null if never graded.
   final String? gradeLabel;

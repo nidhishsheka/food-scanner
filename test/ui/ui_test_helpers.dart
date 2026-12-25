@@ -2,6 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:food_scanner/acquisition/label_scanner.dart';
 import 'package:food_scanner/acquisition/observation.dart';
 import 'package:food_scanner/acquisition/off_contributor.dart';
+import 'package:food_scanner/ai/ai_client.dart';
+import 'package:food_scanner/ai/ai_settings.dart';
+import 'package:food_scanner/ai/prompts.dart';
+import 'package:food_scanner/ai/settings_store.dart';
+import 'package:food_scanner/ui/ai_controller.dart';
 import 'package:food_scanner/app/alternatives_service.dart';
 import 'package:food_scanner/acquisition/product_source.dart';
 import 'package:food_scanner/app/lookup_service.dart';
@@ -26,6 +31,7 @@ AppServices testServices({
   ProductSearch? search,
   bool alternatives = false,
   Contributor? contributor,
+  AiController? ai,
 }) {
   final repo = repository ?? MemoryProductRepository();
   return AppServices(
@@ -36,6 +42,35 @@ AppServices testServices({
         ? AlternativesService(repository: repo, search: search)
         : null,
     contributor: contributor,
+    ai: ai,
+    appVersion: '0.6.0',
+  );
+}
+
+/// Answers every chat with [answer] (or [error]) and records the requests.
+class FakeAiClient implements AiClient {
+  FakeAiClient({this.answer = 'Plain answer.', this.error});
+
+  final String answer;
+  final String? error;
+  final requests = <List<ChatMessage>>[];
+
+  @override
+  Future<AiReply> chat(List<ChatMessage> messages) async {
+    requests.add(messages);
+    return error != null ? AiError(error!) : AiAnswer(answer);
+  }
+}
+
+AiController testAi({
+  AiSettings settings = const AiSettings(),
+  AiClient? client,
+}) {
+  final fake = client ?? FakeAiClient();
+  return AiController(
+    store: MemoryAiSettingsStore(settings),
+    settings: settings,
+    clientFactory: (_) => fake,
   );
 }
 

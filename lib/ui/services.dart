@@ -5,6 +5,7 @@ import '../acquisition/off_contributor.dart';
 import '../app/alternatives_service.dart';
 import '../app/lookup_service.dart';
 import '../data/product_repository.dart';
+import 'ai_controller.dart';
 
 /// Everything screens need, created once in main.dart (or a test).
 class AppServices {
@@ -14,6 +15,8 @@ class AppServices {
     this.labelScanner,
     this.alternatives,
     this.contributor,
+    this.ai,
+    this.appVersion = '0.0.0',
   });
 
   final ProductRepository repository;
@@ -27,6 +30,11 @@ class AppServices {
 
   /// Null hides "Share with Open Food Facts".
   final Contributor? contributor;
+
+  /// Optional AI explanations. Null hides them entirely.
+  final AiController? ai;
+
+  final String appVersion;
 }
 
 /// Makes [AppServices] available below it in the widget tree.

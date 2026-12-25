@@ -395,7 +395,7 @@ class SqliteProductRepository implements ProductRepository {
       if (product == null) continue;
       final score = await _db.query(
         'score_results',
-        columns: ['status', 'grade', 'grade_min', 'grade_max'],
+        columns: ['status', 'grade', 'grade_min', 'grade_max', 'result_json'],
         where: 'observation_id = ?',
         whereArgs: [product.observationId],
         orderBy: 'id DESC',
@@ -406,6 +406,7 @@ class SqliteProductRepository implements ProductRepository {
           product: product,
           scannedAt: DateTime.parse(row['last_scanned']! as String),
           gradeLabel: score.isEmpty ? null : _label(score.first),
+          scoreLabel: score.isEmpty ? null : _scoreLabel(score.first),
         ),
       );
     }
@@ -419,6 +420,22 @@ class SqliteProductRepository implements ProductRepository {
           '${(s['grade_max'] as String?)?.toUpperCase()}',
     _ => null,
   };
+
+  /// Read from the stored result; null for results saved before 0.7.0.
+  String? _scoreLabel(Map<String, Object?> s) {
+    try {
+      final json = jsonDecode(s['result_json']! as String) as Map;
+      final v = json['score_100'];
+      if (v is int) return '$v';
+      final r = json['score_100_range'];
+      if (r is List && r.length == 2) {
+        return r[0] == r[1] ? '${r[0]}' : '${r[0]}–${r[1]}';
+      }
+    } on Object {
+      // Old or unreadable row.
+    }
+    return null;
+  }
 
   Future<void> close() => _db.close();
 }

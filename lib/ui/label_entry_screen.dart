@@ -26,9 +26,17 @@ class LabelEntryScreen extends StatefulWidget {
     this.barcode,
     this.extraction,
     this.recognizedLines = const [],
+    this.initialName,
+    this.initialBrand,
+    this.initialCategory,
   });
 
   final String? barcode;
+
+  /// Pre-filled when adding values to a product the app already knows.
+  final String? initialName;
+  final String? initialBrand;
+  final ScoringCategory? initialCategory;
 
   /// When set, the form is pre-filled and the user checks it.
   final LabelExtraction? extraction;
@@ -49,6 +57,7 @@ class _LabelEntryScreenState extends State<LabelEntryScreen> {
   late final TextEditingController _pack;
   late final TextEditingController _ingredients;
   bool _readingIngredients = false;
+  bool _readingName = false;
   late final Map<LabelField, TextEditingController> _fields;
   final _invalid = <LabelField>{};
   ScoringCategory? _category;
@@ -63,6 +72,15 @@ class _LabelEntryScreenState extends State<LabelEntryScreen> {
     _draft = e == null
         ? LabelDraft(barcode: widget.barcode)
         : LabelDraft.fromExtraction(e, barcode: widget.barcode);
+    final known = widget.initialName?.trim() ?? '';
+    final knownBrand = widget.initialBrand?.trim() ?? '';
+    if (known.isNotEmpty || knownBrand.isNotEmpty) {
+      _draft = _draft.copyWith(
+        productName: known.isNotEmpty ? known : null,
+        brand: knownBrand.isNotEmpty ? knownBrand : null,
+      );
+    }
+    _category = widget.initialCategory;
     _name = TextEditingController(text: _draft.productName);
     _brand = TextEditingController(text: _draft.brand);
     _serving = TextEditingController(
@@ -139,12 +157,29 @@ class _LabelEntryScreenState extends State<LabelEntryScreen> {
     extraction: widget.extraction,
   );
 
+  String _categoryHelp() {
+    if (_category != null) {
+      return 'Drinks, cheese and fats/oils are graded differently.';
+    }
+    final guess = inferCategory(_name.text, liquid: _draft.isLiquid);
+    if (guess == null) {
+      return 'No clue in the name yet: it will be graded as a general food.';
+    }
+    return 'Looks like: ${guess.category.label.toLowerCase()} '
+        '(${guess.matchedTag}).';
+  }
+
   GradeResult? _preview() {
     if (_draft.values.isEmpty) return null;
     final o = _confirm().observation;
+    final facts = normalize(o.toNutritionInput());
     return gradeProduct(
-      normalize(o.toNutritionInput()),
-      decideCategory(userOverride: _category),
+      facts,
+      decideCategory(
+        userOverride: _category,
+        productName: o.productName,
+        liquid: facts.isLiquid,
+      ),
     );
   }
 
@@ -165,6 +200,53 @@ class _LabelEntryScreenState extends State<LabelEntryScreen> {
     if (!mounted) return;
     await navigator.pushReplacement(
       MaterialPageRoute<void>(builder: (_) => ResultScreen(product: saved)),
+    );
+  }
+
+  Future<void> _readNamePhoto() async {
+    final scanner = Services.of(context).labelScanner;
+    if (scanner == null) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final path = await scanner.takePhoto(PhotoSource.camera);
+    if (path == null || !mounted) return;
+    setState(() => _readingName = true);
+    LabelScanResult result;
+    try {
+      result = await scanner.read(path);
+    } on Exception {
+      result = const LabelScanResult(lines: []);
+    }
+    if (!mounted) return;
+    setState(() => _readingName = false);
+    final candidates = frontOfPackCandidates(result.lines);
+    if (candidates.isEmpty) {
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Couldn\'t read a name. Photograph the front of the pack, '
+            'or type it in.',
+          ),
+        ),
+      );
+      return;
+    }
+    if (_name.text.trim().isEmpty) _name.text = candidates.first;
+    _update();
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (context) => _NamePicker(
+        candidates: candidates,
+        onName: (t) {
+          _name.text = t;
+          _update();
+        },
+        onBrand: (t) {
+          _brand.text = t;
+          _update();
+        },
+      ),
     );
   }
 
@@ -289,18 +371,36 @@ class _LabelEntryScreenState extends State<LabelEntryScreen> {
               border: OutlineInputBorder(),
             ),
           ),
+          if (Services.of(context).labelScanner != null)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                key: const Key('namePhoto'),
+                onPressed: _readingName ? null : _readNamePhoto,
+                icon: _readingName
+                    ? const SizedBox.square(
+                        dimension: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.photo_camera_outlined),
+                label: const Text('Read name and brand from the front'),
+              ),
+            ),
           const SizedBox(height: 12),
           DropdownButtonFormField<ScoringCategory?>(
             key: const Key('category'),
             initialValue: _category,
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               labelText: 'What kind of product is it?',
-              helperText:
-                  'Drinks, cheese and fats/oils are graded differently.',
-              border: OutlineInputBorder(),
+              helperText: _categoryHelp(),
+              helperMaxLines: 2,
+              border: const OutlineInputBorder(),
             ),
             items: [
-              const DropdownMenuItem(value: null, child: Text('Not sure')),
+              const DropdownMenuItem(
+                value: null,
+                child: Text('Work it out for me'),
+              ),
               for (final c in ScoringCategory.values)
                 DropdownMenuItem(value: c, child: Text(c.label)),
             ],
@@ -549,6 +649,11 @@ class _PreviewCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      if (result.score100Label != null)
+                        Text(
+                          outOf100(result.score100Label)!,
+                          style: theme.textTheme.titleLarge,
+                        ),
                       Text(title, style: theme.textTheme.titleMedium),
                       if (result.missing.isNotEmpty)
                         Text(
@@ -573,6 +678,100 @@ class _PreviewCard extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(i.message, style: theme.textTheme.bodySmall),
               ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Lets the user say which recognised line is the name and which the brand.
+class _NamePicker extends StatefulWidget {
+  const _NamePicker({
+    required this.candidates,
+    required this.onName,
+    required this.onBrand,
+  });
+
+  final List<String> candidates;
+  final ValueChanged<String> onName;
+  final ValueChanged<String> onBrand;
+
+  @override
+  State<_NamePicker> createState() => _NamePickerState();
+}
+
+class _NamePickerState extends State<_NamePicker> {
+  String? _name;
+  String? _brand;
+
+  @override
+  void initState() {
+    super.initState();
+    _name = widget.candidates.first;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('Which is which?', style: theme.textTheme.titleMedium),
+            const SizedBox(height: 4),
+            Text(
+              'Biggest text on the pack first. Tap Name or Brand.',
+              style: theme.textTheme.bodySmall,
+            ),
+            const SizedBox(height: 8),
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  for (final (i, c) in widget.candidates.indexed)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(c),
+                      subtitle: c == _name
+                          ? const Text('Name')
+                          : c == _brand
+                          ? const Text('Brand')
+                          : null,
+                      trailing: Wrap(
+                        spacing: 4,
+                        children: [
+                          TextButton(
+                            key: Key('useName_$i'),
+                            onPressed: () {
+                              setState(() => _name = c);
+                              widget.onName(c);
+                            },
+                            child: const Text('Name'),
+                          ),
+                          TextButton(
+                            key: Key('useBrand_$i'),
+                            onPressed: () {
+                              setState(() => _brand = c);
+                              widget.onBrand(c);
+                            },
+                            child: const Text('Brand'),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+            FilledButton(
+              key: const Key('namePickerDone'),
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Done'),
+            ),
           ],
         ),
       ),

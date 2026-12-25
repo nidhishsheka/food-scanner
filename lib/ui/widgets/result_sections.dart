@@ -69,6 +69,14 @@ class GradeCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      if (result.score100Label != null)
+                        Text(
+                          outOf100(result.score100Label)!,
+                          key: const Key('score100'),
+                          style: theme.textTheme.headlineMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       Text(_title, style: theme.textTheme.headlineSmall),
                       const SizedBox(height: 4),
                       Text(_subtitle, style: theme.textTheme.bodyMedium),

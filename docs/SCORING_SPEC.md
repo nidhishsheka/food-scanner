@@ -11,6 +11,7 @@ This document is the contract for how a product gets its grade. If the code and 
 
 | Output | Meaning |
 |---|---|
+| **Score out of 100** | The Nutri-Score points on a 0–100 scale, higher is better, banded so it always agrees with the grade (section 11) |
 | **Grade** A–E | Nutri-Score 2023 grade, computed by the algorithm below |
 | **Grade range** e.g. "C–D" | Required data is missing; the true grade lies in this range |
 | **Not enough data** | Missing data could move the grade across 3 or more grades |
@@ -19,7 +20,7 @@ This document is the contract for how a product gets its grade. If the code and 
 | **India flags** | Separate warnings based on Indian reference thresholds (section 7). Never merged into the grade |
 | **Confidence** | High / Medium / Low, from data quality (see DATA_VALIDATION.md §6). Never changes the grade |
 
-We do **not** show a 0–100 score (see DECISIONS.md 003). The internal Nutri-Score points (−15 to 55) appear only in the breakdown.
+The score out of 100 is shown with the grade, never instead of it (DECISIONS.md 016). The Nutri-Score points (−18 to 55) also appear, in the breakdown.
 
 ---
 
@@ -61,14 +62,30 @@ Checked in this order, first match wins:
 
 | Scoring category | Rule (Open Food Facts category tags) |
 |---|---|
-| Not applicable | `en:alcoholic-beverages`, `en:baby-foods`, `en:baby-milks`, `en:chewing-gum`, `en:food-additives`, `en:dietary-supplements`, `en:meal-replacements`, `en:salts`, `en:spices`, `en:sugar-substitutes`, `en:vinegars`, `en:non-food-products` — unless also `en:tea-based-beverages`, `en:iced-teas`, `en:herbal-tea-beverages`, `en:coffee-beverages`, `en:coffee-drinks` |
+| Not applicable | `en:alcoholic-beverages`, `en:baby-foods`, `en:baby-milks`, `en:chewing-gum`, `en:chewing-gums` (any tag containing `chewing-gum`), `en:food-additives`, `en:dietary-supplements`, `en:meal-replacements`, `en:salts`, `en:spices`, `en:sugar-substitutes`, `en:vinegars`, `en:non-food-products` — unless also `en:tea-based-beverages`, `en:iced-teas`, `en:herbal-tea-beverages`, `en:coffee-beverages`, `en:coffee-drinks` |
 | Water | `en:spring-waters` and not `en:flavored-waters` / `en:flavoured-waters` |
 | Beverage | `en:beverages` or `en:beverage-preparations`, excluding `en:meal-replacement`, `en:soups`; plus always `en:milks`, `en:plant-based-milk-alternatives`, `en:dairy-drinks`, `en:plant-based-beverages`, tea and coffee categories |
 | Cheese | `en:cheeses` and not `fr:fromages-blancs` |
 | Fats, oils, nuts, seeds | `en:fats`, `en:creams`, `en:seeds`, `en:nuts`, `en:peanuts`, `en:nut-butters`, `en:peanut-butters`; not `en:chestnuts` |
 | Red meat | `en:beef`, `en:veal`, `en:pork`, `en:lamb`, `en:mutton`, `en:goat-meat`, `en:hams`, `en:bacons` |
 | General food | Everything else, **only when the product has at least one category** |
-| Unknown | No categories at all → scored as general food, confidence capped at Medium, and the user is asked to confirm |
+| Guessed | No categories at all → guessed from the product name (section 4.1), confidence capped at Medium, shown as "Guessed from …: tap to change" |
+| Unknown | No categories and nothing to guess from → scored as general food, confidence capped at Medium |
+
+### 4.1 Guessing from the name
+
+Used only when there are no Open Food Facts categories and the user hasn't chosen one (labels entered by hand, sparse Open Food Facts entries). `inferCategory()` in `lib/nutrition/category.dart` checks whole words or phrases in the name, in this order, first match wins:
+
+| Category | Examples of words |
+|---|---|
+| Not applicable | chewing gum, gum, iodised salt, "… salt" (at the end), vinegar, baby food, infant formula, whey protein, supplement, spirits, single spices ("chilli powder", "garam masala"), sweetener, baking soda |
+| Water | mineral water, packaged drinking water |
+| Fats, oils, nuts, seeds | oil, ghee, vanaspati, margarine, peanut butter, fresh cream, peanuts, almonds, cashews, seeds; "… butter", "… nuts" at the end |
+| Cheese | paneer, mozzarella, cheddar, cheese slices/spread; "… cheese" at the end |
+| Beverage | juice, drink, soda, cola, lassi, chaas, buttermilk, milkshake, iced tea, toned milk, coconut water; "… milk", "… tea", "… coffee" at the end |
+| Red meat | mutton, lamb, beef, pork, ham, bacon, salami |
+
+"At the end" keeps look-alikes out: "Amul Cheese" is cheese, "Cheese Balls" isn't; "Amul Butter" is a fat, "Butter Cookies" isn't; "Dairy Milk" chocolate isn't a drink. If nothing matches and the values are per 100 ml, it's guessed to be a beverage. Otherwise general food. The full list and its tests are in the code (`test/nutrition/category_infer_test.dart`).
 
 **Deviations from Open Food Facts:** OFF detects nuts and red meat through HS customs codes and ingredient percentages. We approximate with category tags. This only affects category assignment, never the algorithm, and the user can correct it.
 
@@ -200,10 +217,31 @@ Explanations shown to the user are produced **only** from this output.
 
 ## 10. Known limitations (v0.1)
 
+- Category guesses from names are keyword rules: they miss products whose names don't say what they are, and can be wrong. They're always labelled as a guess and can be changed.
+
 - Category from tags is an approximation; Indian products on Open Food Facts are often poorly categorised.
 - Fruit/veg/legume % is 0 for label scans, so a few products (e.g. fruit-heavy snacks) may get a worse grade than Open Food Facts gives.
 - Nutri-Score was designed for European diets and labels. Indian foods such as namkeen, mithai and ready-to-cook mixes have no special treatment.
 - Values "as sold" only. Products meant to be prepared (e.g. powder drinks) are scored as sold.
+
+## 11. Score out of 100
+
+`lib/nutrition/score100.dart`, version `score100-0.1`. The Nutri-Score points are mapped onto 0–100 so each grade keeps its own band, linearly within the band:
+
+| Grade | Score | General food, cheese, red meat (points) | Fats, oils, nuts, seeds | Beverages |
+|---|---|---|---|---|
+| A | 80–100 | lowest … 0 | lowest … −6 | water only: 100 |
+| B | 60–79 | 1 … 2 | −5 … 2 | lowest … 2 |
+| C | 40–59 | 3 … 10 | 3 … 10 | 3 … 6 |
+| D | 20–39 | 11 … 18 | 11 … 18 | 7 … 9 |
+| E | 0–19 | 19 … highest | 19 … highest | 10 … highest |
+
+Lowest and highest possible points: general food, cheese, fats −17 … 55; red meat −12 … 55 (protein counts at most 2 points); beverages −18 … 54. Within a band, score = top − (points − first) × (top − bottom) ÷ (last − first), rounded. Examples: a general food with 0 points scores 80, with 10 points 40, with 24 points 16.
+
+- It is a display of the same result, not a new formula: the number never disagrees with the letter, and it is always shown with it.
+- The scale isn't even across grades: one point moves the score by about 1 in A and E, and by 9–19 in B (a two-point band). That's the cost of keeping the bands aligned with the grades, and why the grade stays the primary result.
+- When values are missing, the score is shown as a range from the best and worst cases (section 6), e.g. "38–55/100"; with "Not enough data" no number is shown.
+- Drinks other than water can't score above 79, because their best grade is B.
 
 ## References
 

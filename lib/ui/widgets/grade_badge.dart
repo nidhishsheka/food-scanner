@@ -15,6 +15,9 @@ const gradeColors = {
 
 const _neutral = Color(0xFF9E9E9E);
 
+/// "62/100", "38–55/100", or null.
+String? outOf100(String? label) => label == null ? null : '$label/100';
+
 Color _textOn(Color c) => c.computeLuminance() > 0.5
     ? const Color(0xFF1B1B1B)
     : const Color(0xFFFFFFFF);

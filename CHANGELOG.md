@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.7.0 — Tester build
+
+- **Score out of 100** next to the grade, on the result, history, comparison and better options. It's the Nutri-Score points on a 0–100 scale, banded so it always matches the letter (A 80–100, B 60–79, C 40–59, D 20–39, E 0–19). Missing values give a range ("38–55/100"). Decision 016, SCORING_SPEC §11.
+- **Category worked out from the name** when Open Food Facts has none: juices, lassi and milk as drinks, oil/ghee/butter/nuts, cheese/paneer, red meat, and chewing gum, salt and spices as not graded. Shown as a guess you can change; per 100 ml values suggest a drink. On the label screen, "Not sure" is now "Work it out for me" and shows the guess. Decision 017.
+- **Chewing gum fixed:** Open Food Facts' "Chewing gums" tag (`en:chewing-gums`) is now recognised, so gum shows "Not graded" instead of "Not enough data" (e.g. Happydent).
+- **Add the missing values from the pack:** when Open Food Facts lacks values the grade needs, photograph or type the label from the result, with name, brand and category pre-filled. Your values stay in use for that barcode until Open Food Facts has at least as many. Decision 018.
+- **Name and brand from a photo** of the front of the pack: the biggest text goes in as the name, and you tap which line is the name and which the brand.
+- **Feedback:** a button on the home screen, a flag on every result ("Report a problem") and one in About; email or GitHub, with the app version, product, barcode, score and category filled in.
+- App name "Food Scanner" and an app icon on Android and web; About links to the GitHub repository.
+- `configure_platforms.dart` sets up release signing with your own key when `android/key.properties` exists (RELEASING.md).
+- PRIVACY.md and About now say that Google ML Kit sends Google anonymous usage statistics.
+
+## 0.6.0 — Milestone 6: optional AI and release preparation
+
+- **In plain words** (optional, off by default): "Explain in plain words" and "Ask about this product" on the result screen, answered by the AI service you choose: Ollama on your own computer, OpenAI, Gemini, Groq, OpenRouter or any OpenAI-compatible service, with your own key.
+- The model gets only a **facts sheet** of what the screen already shows (values that failed validation are left out), with instructions not to add numbers, health claims or advice. Every answer is **checked**: numbers that aren't in the product's data are flagged under it. Answers name the model that wrote them.
+- **AI settings** screen (✨ on the home screen): service, address, model, key, test connection. Settings and key are kept in the phone's secure storage (`flutter_secure_storage`).
+- **About** screen: version, methods and references, data attribution (ODbL), privacy summary, disclaimer, open-source licences.
+- `configure_platforms.dart`: iOS allows HTTP on the local network only (for Ollama); `--allow-http-on-android` for the same on Android.
+- Docs: `PRIVACY.md`, `CONTRIBUTING.md`, `RELEASING.md`, `docs/AI_SPEC.md`, `docs/STORE_LISTING.md`, decision 015, README rewritten.
+- CI also builds a debug APK and the web app.
+- `lib/ai/` is checked as a pure module by the architecture test.
+
 ## 0.5.0 — Milestone 5: comparison
 
 - **Compare** any two products side by side (from the result screen's compare button): grade, and per-100 g values with the better one ticked, plus a plain summary ("Oats has less calories, sugars, saturated fat and salt, and more fibre and protein"). Warns when comparing different kinds of product.

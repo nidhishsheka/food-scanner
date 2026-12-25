@@ -75,9 +75,12 @@ class _CompareScreenState extends State<CompareScreen> {
               contentPadding: EdgeInsets.zero,
               leading: GradeBadge.small(label: h.gradeLabel),
               title: Text(h.product.displayName),
-              subtitle: h.product.observation.brand == null
-                  ? null
-                  : Text(h.product.observation.brand!),
+              subtitle: Text(
+                [
+                  ?h.product.observation.brand,
+                  ?outOf100(h.scoreLabel),
+                ].join(' · '),
+              ),
               onTap: () => setState(() => _b = h.product),
             ),
       ],
@@ -180,9 +183,13 @@ class _CompareScreenState extends State<CompareScreen> {
       ),
     );
 
-    Widget header(SavedProduct p, String? label) => Column(
+    Widget header(SavedProduct p, String? label, String? score) => Column(
       children: [
         GradeBadge.small(label: label),
+        if (score != null) ...[
+          const SizedBox(height: 4),
+          Text(outOf100(score)!, style: theme.textTheme.titleMedium),
+        ],
         const SizedBox(height: 6),
         Text(
           p.displayName,
@@ -200,9 +207,9 @@ class _CompareScreenState extends State<CompareScreen> {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(child: header(a, gradeA.gradeLabel)),
+            Expanded(child: header(a, gradeA.gradeLabel, gradeA.score100Label)),
             const SizedBox(width: 12),
-            Expanded(child: header(b, gradeB.gradeLabel)),
+            Expanded(child: header(b, gradeB.gradeLabel, gradeB.score100Label)),
           ],
         ),
         const SizedBox(height: 16),

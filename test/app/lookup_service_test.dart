@@ -122,6 +122,39 @@ void main() {
     },
   );
 
+  test(
+    'values you added stay in use while Open Food Facts has fewer',
+    () async {
+      RawNutrient raw(Nutrient n, double v, String unit) => RawNutrient(
+        nutrient: n,
+        value: v,
+        unit: unit,
+        per: Basis.per100g,
+        source: ValueSource.manual,
+      );
+      final label = Observation(
+        source: ValueSource.manual,
+        observedAt: DateTime.utc(2026, 12, 6),
+        barcode: code,
+        productName: 'Test biscuits',
+        basis: Basis.per100g,
+        nutrients: [
+          raw(Nutrient.energyKcal, 480, 'kcal'),
+          raw(Nutrient.sugars, 25, 'g'),
+          raw(Nutrient.saturatedFat, 9, 'g'),
+          raw(Nutrient.sodium, 350, 'mg'),
+          raw(Nutrient.protein, 7, 'g'),
+        ],
+      );
+      await repo.saveObservation(label);
+      // Open Food Facts only has sugars.
+      final r = await service.lookup(code);
+      expect((r as LookupReady).product.observation.source, ValueSource.manual);
+      expect(gradeCompleteness(label), 5);
+      expect(gradeCompleteness(observation()), 1);
+    },
+  );
+
   test('corrections are stored per observation', () async {
     final saved = await repo.saveObservation(observation());
     await repo.saveCorrections(saved, const [

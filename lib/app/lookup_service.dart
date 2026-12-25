@@ -2,9 +2,25 @@
 // Pure Dart: no Flutter, so it can be tested without a device.
 
 import '../acquisition/barcode.dart';
+import '../acquisition/observation.dart';
 import '../acquisition/product_source.dart';
 import '../data/product_repository.dart';
+import '../nutrition/normalize.dart';
 import '../nutrition/nutrient.dart';
+
+const _gradeNutrients = [
+  Nutrient.energyKj,
+  Nutrient.sugars,
+  Nutrient.saturatedFat,
+  Nutrient.salt,
+  Nutrient.protein,
+];
+
+/// How many of the values the grade needs are known.
+int gradeCompleteness(Observation o) {
+  final facts = normalize(o.toNutritionInput());
+  return _gradeNutrients.where(facts.has).length;
+}
 
 sealed class LookupOutcome {
   const LookupOutcome();
@@ -52,6 +68,15 @@ class LookupService {
 
     switch (result) {
       case LookupFound(:final observation):
+        // A label the user added because Open Food Facts lacked values
+        // stays in use until Open Food Facts has at least as much.
+        if (cached != null &&
+            cached.observation.source != ValueSource.off &&
+            gradeCompleteness(cached.observation) >
+                gradeCompleteness(observation)) {
+          await repository.recordScan(cached);
+          return LookupReady(cached);
+        }
         final saved = await repository.saveObservation(observation);
         await repository.recordScan(saved);
         return LookupReady(saved);

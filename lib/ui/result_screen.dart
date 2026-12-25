@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../acquisition/off_contribution_fields.dart';
+import '../ai/facts_sheet.dart';
+import '../ai/prompts.dart' show promptVersion;
 import '../data/product_repository.dart';
 import '../ingredients/analysis.dart';
 import '../insights/insights.dart';
@@ -12,8 +14,11 @@ import '../nutrition/nutrient.dart';
 import '../nutrition/validation.dart';
 import 'compare_screen.dart';
 import 'contribute_screen.dart';
+import 'feedback_sheet.dart';
 import 'format.dart';
+import 'label_flow.dart';
 import 'services.dart';
+import 'widgets/ai_section.dart';
 import 'widgets/alternatives_section.dart';
 import 'widgets/insight_widgets.dart';
 import 'widgets/result_sections.dart';
@@ -36,11 +41,14 @@ class _ResultScreenState extends State<ResultScreen> {
 
   GradeResult _grade() {
     final o = _product.observation;
+    final facts = normalize(o.toNutritionInput());
     return gradeProduct(
-      normalize(o.toNutritionInput()),
+      facts,
       decideCategory(
         userOverride: _product.categoryOverride,
         offTags: o.categoriesTags,
+        productName: o.productName,
+        liquid: facts.isLiquid,
       ),
     );
   }
@@ -101,6 +109,13 @@ class _ResultScreenState extends State<ResultScreen> {
       appBar: AppBar(
         title: const Text('Result'),
         actions: [
+          IconButton(
+            key: const Key('reportProblem'),
+            tooltip: 'Report a problem',
+            icon: const Icon(Icons.flag_outlined),
+            onPressed: () =>
+                showFeedbackSheet(context, product: _product, result: result),
+          ),
           IconButton(
             key: const Key('compareAction'),
             tooltip: 'Compare',
@@ -163,8 +178,61 @@ class _ResultScreenState extends State<ResultScreen> {
             result: result,
             onChangeCategory: () => _changeCategory(result.category.category),
           ),
+          if (result.status != GradeStatus.notApplicable &&
+              result.missing.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Card(
+              child: ListTile(
+                key: const Key('addMissing'),
+                leading: const Icon(Icons.add_a_photo_outlined),
+                title: const Text('Add the missing values from the pack'),
+                subtitle: const Text(
+                  'Photograph or type the nutrition label to get a full '
+                  'score. Saved for this product on your phone.',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => startLabelFlow(
+                  context,
+                  barcode: _product.barcode,
+                  replace: true,
+                  name: o.productName,
+                  brand: o.brand,
+                  category:
+                      _product.categoryOverride ??
+                      (result.category.source == CategorySource.offTags &&
+                              result.category.category !=
+                                  ScoringCategory.general
+                          ? result.category.category
+                          : null),
+                ),
+              ),
+            ),
+          ],
           const SizedBox(height: 8),
           InsightsCard(insights: insights),
+          if (services.ai != null)
+            ListenableBuilder(
+              listenable: services.ai!,
+              builder: (context, _) => services.ai!.settings.enabled
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const SectionTitle('In plain words'),
+                        AiSection(
+                          facts: buildFactsSheet(
+                            productName: _product.displayName,
+                            brand: o.brand,
+                            facts: facts,
+                            grade: result,
+                            insights: insights,
+                            ingredients: analysis,
+                            ingredientsText: text,
+                          ),
+                        ),
+                      ],
+                    )
+                  : const SizedBox.shrink(),
+            ),
           if (facts.values.isNotEmpty) ...[
             const SectionTitle('How much are you having?'),
             PortionCard(
@@ -226,6 +294,9 @@ class _ResultScreenState extends State<ResultScreen> {
                   'official Nutri-Score label.',
               'Insights use published reference levels ($insightsVersion); '
                   'they are information, not medical advice.',
+              if (services.ai?.settings.enabled ?? false)
+                'Plain-words answers are written by the AI service you chose '
+                    '($promptVersion) and can be wrong.',
             ].join(' '),
             style: theme.textTheme.bodySmall,
           ),

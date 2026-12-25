@@ -29,9 +29,10 @@ One Flutter app. No backend (DECISIONS.md 002). Everything works offline once a 
 | `ingredients/` | Yes | `nutrition/` |
 | `insights/` | Yes | `nutrition/`, `ingredients/` |
 | `compare/` | Yes | `nutrition/`, `ingredients/`, `insights/` |
+| `ai/` | Yes (no Flutter; `ai_client.dart` uses `http`) | `nutrition/`, `ingredients/`, `insights/`, `http` |
 | `acquisition/` | No | `nutrition/`, `http`, camera/OCR plugins |
-| `data/` | No | `nutrition/`, `acquisition/` models, `sqflite` |
-| `app/` | Partly (`lookup_service.dart` is pure) | `acquisition/`, `data/`, `nutrition/` |
+| `data/` | No | `nutrition/`, `acquisition/` models, `ai/` settings, `sqflite`, `flutter_secure_storage` |
+| `app/` | Partly (`lookup_service.dart`, `alternatives_service.dart`, `feedback.dart` are pure) | `acquisition/`, `data/`, `nutrition/` |
 | `ui/` | No | everything |
 
 `test/architecture_test.dart` fails the build if a pure module imports Flutter, UI or acquisition code.
@@ -113,6 +114,7 @@ Plain Flutter: `StatefulWidget`s and one `AppServices` object passed down throug
 - Requests send `User-Agent: FoodScanner/<version> (open source; contact via repo)`, as OFF asks.
 - Timeout 10 s. No retries in the background; the user can retry.
 - Only the fields we use are requested, to keep responses small.
+- Optional AI explanations (off by default): `POST {address}/chat/completions` on the OpenAI-compatible service the user picks, with their own key. Timeout 60 s. Sends only the facts sheet (`lib/ai/facts_sheet.dart`). See [AI_SPEC.md](AI_SPEC.md).
 
 ## Technology
 
@@ -123,6 +125,8 @@ Plain Flutter: `StatefulWidget`s and one `AppServices` object passed down throug
 | HTTP | `http` |
 | Storage | `sqflite` |
 | Label photos | `image_picker` + `google_mlkit_text_recognition` (Android/iOS; on-device). Behind the `LabelScanner` interface |
+| AI settings | `flutter_secure_storage` (Keychain / Android Keystore) |
+| Opening feedback email / links | `url_launcher` |
 
 ## Testing
 
@@ -132,4 +136,5 @@ Plain Flutter: `StatefulWidget`s and one `AppServices` object passed down throug
 | Normalisation, validation | Unit tests |
 | OFF parsing | Real API v2 response fixtures |
 | UI flows | Widget tests with an in-memory repository and a mocked HTTP client |
+| AI | Facts sheet, prompts and grounding check unit-tested; client against a mocked HTTP client; UI with a fake AI client. No test calls a real model |
 | Label reading | Synthetic Indian label layouts in tests; real accuracy with `scripts/evaluate_label_reader.dart` on `dataset/` |

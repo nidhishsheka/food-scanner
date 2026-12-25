@@ -22,7 +22,7 @@ The only server-side piece is an optional proxy for vision-model label extractio
 
 ## 003 — Show an A–E grade with a breakdown, not a 0–100 score
 
-**Status:** Accepted (default, 5 Dec 2026 — supersede with a new entry if you choose differently)
+**Status:** Partly superseded by 016 (20 Dec 2026): a score out of 100 is now shown with the grade.
 
 Nutri-Score produces points that map to grades A–E. Converting to 0–100 needs an invented mapping and suggests precision the method doesn't have. Show the grade, the breakdown of what moved it, and a grade range (e.g. "C–D") when data is incomplete.
 
@@ -91,3 +91,28 @@ Label photos are read with Google ML Kit text recognition on the phone, then par
 **Status:** Accepted
 
 "Better options" re-grades every candidate with our own scorer so grades are comparable, and always says how many products were checked, since Open Food Facts doesn't list every product. Sharing a label with Open Food Facts is opt-in per product: the user sees exactly what will be sent, ticks consent, and signs in with their own Open Food Facts account (which the write API requires); the password is never stored. Debug builds write to the Open Food Facts test server. This implements decision 008.
+
+## 015 — AI explanations: bring your own service, facts only, numbers checked
+
+**Status:** Accepted. Implements decision 005.
+
+AI explanations are off by default. The user picks any OpenAI-compatible service (Ollama on their own computer, OpenAI, Gemini, Groq, OpenRouter or another) and types the model name; the app ships no key and runs no server, so there is no cost to the project and no lock-in. The model receives only the facts sheet: what the result screen already shows (grade and its breakdown, nutrition values that passed validation, insights, ingredients and allergens) and never the history, photos or anything about the user. The system prompt forbids new numbers, health claims, medical advice and arguing with the grade. Every answer is then checked deterministically: numbers not found in the facts are listed under the answer as "Not in this product's data". Answers are labelled as AI-written, with the model's name. The API key is kept in the platform's secure storage. Grades, insights and alternatives never depend on AI.
+
+## 016 — Show a score out of 100 alongside the grade
+
+**Status:** Accepted (20 Dec 2026). Partly supersedes 003.
+
+Testers think in numbers, and a number separates two products with the same letter. The score is the Nutri-Score points on a 0–100 scale, mapped linearly inside each grade's band (A 80–100, B 60–79, C 40–59, D 20–39, E 0–19), so it always agrees with the grade and is traceable to the points (SCORING_SPEC.md §11). It isn't a new formula and doesn't pretend to more precision than the points have; the letter stays next to it everywhere. Rejected: a plain linear mapping of the whole points range, which puts a grade E biscuit at 43/100 and most foods between 45 and 90.
+
+## 017 — Guess the category from the name when nothing else says
+
+**Status:** Accepted (20 Dec 2026)
+
+Labels entered by hand and many Indian products on Open Food Facts have no category, and scoring a juice or ghee as a general food gives the wrong grade. When there are no category tags and the user hasn't chosen, simple whole-word rules on the product name pick the category (SCORING_SPEC.md §4.1), and values per 100 ml suggest a drink. The result says it's a guess and what it was guessed from, lowers confidence to Medium, and the user can change it. Open Food Facts tags and the user's choice always win. No machine learning: the rules are readable, testable and wrong in predictable ways.
+
+## 018 — Values the user adds win over an incomplete Open Food Facts entry
+
+**Status:** Accepted (20 Dec 2026)
+
+When Open Food Facts lacks values the grade needs, the result offers "Add the missing values from the pack". The user's label is saved as a new observation for the same barcode (decision 006: nothing is overwritten). On later scans it is used as long as it has more of the values the grade needs than Open Food Facts does; once Open Food Facts is at least as complete, its data is used again.
+

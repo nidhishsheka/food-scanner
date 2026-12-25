@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../acquisition/label_entry.dart';
 import '../acquisition/label_scanner.dart';
+import '../acquisition/ocr_text.dart';
+import '../nutrition/category.dart';
 import 'label_entry_screen.dart';
 import 'services.dart';
 
@@ -10,10 +13,16 @@ enum _Choice { camera, gallery, typed }
 ///
 /// With [replace], the label screen replaces the current route (used from
 /// the not-found screen, so "back" from the result goes home).
+///
+/// [name], [brand] and [category] pre-fill the form when adding missing
+/// values to a product the app already knows.
 Future<void> startLabelFlow(
   BuildContext context, {
   String? barcode,
   bool replace = false,
+  String? name,
+  String? brand,
+  ScoringCategory? category,
 }) async {
   final scanner = Services.of(context).labelScanner;
   final navigator = Navigator.of(context);
@@ -24,8 +33,20 @@ Future<void> startLabelFlow(
     return replace ? navigator.pushReplacement(route) : navigator.push(route);
   }
 
+  LabelEntryScreen screen({
+    LabelExtraction? extraction,
+    List<OcrLine> lines = const [],
+  }) => LabelEntryScreen(
+    barcode: barcode,
+    extraction: extraction,
+    recognizedLines: lines,
+    initialName: name,
+    initialBrand: brand,
+    initialCategory: category,
+  );
+
   if (scanner == null) {
-    await open(LabelEntryScreen(barcode: barcode));
+    await open(screen());
     return;
   }
 
@@ -63,7 +84,7 @@ Future<void> startLabelFlow(
   );
   if (choice == null) return;
   if (choice == _Choice.typed) {
-    await open(LabelEntryScreen(barcode: barcode));
+    await open(screen());
     return;
   }
 
@@ -107,11 +128,5 @@ Future<void> startLabelFlow(
       ),
     );
   }
-  await open(
-    LabelEntryScreen(
-      barcode: barcode,
-      extraction: result.extraction,
-      recognizedLines: result.lines,
-    ),
-  );
+  await open(screen(extraction: result.extraction, lines: result.lines));
 }

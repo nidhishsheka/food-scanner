@@ -117,6 +117,7 @@ class MemoryProductRepository implements ProductRepository {
           product: product,
           scannedAt: s.at,
           gradeLabel: _scores[product.observationId]?.gradeLabel,
+          scoreLabel: _scores[product.observationId]?.score100Label,
         ),
       );
       if (out.length >= limit) break;

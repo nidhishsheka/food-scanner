@@ -7,7 +7,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-const pureModules = ['nutrition', 'ingredients', 'insights', 'compare'];
+const pureModules = ['nutrition', 'ingredients', 'insights', 'compare', 'ai'];
 
 const forbiddenImports = [
   'package:flutter/',
@@ -15,6 +15,10 @@ const forbiddenImports = [
   'package:cupertino_ui/',
   'package:food_scanner/ui/',
   'package:food_scanner/acquisition/',
+  'package:flutter_secure_storage/',
+  "'../ui/",
+  "'../acquisition/",
+  "'../data/",
   'dart:ui',
 ];
 

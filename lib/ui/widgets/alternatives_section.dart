@@ -111,7 +111,12 @@ class _AlternativesSectionState extends State<AlternativesSection> {
               contentPadding: EdgeInsets.zero,
               leading: GradeBadge.small(label: alt.grade.gradeLabel),
               title: Text(alt.item.productName ?? alt.item.barcode ?? '?'),
-              subtitle: alt.item.brand == null ? null : Text(alt.item.brand!),
+              subtitle: Text(
+                [
+                  ?alt.item.brand,
+                  ?outOf100(alt.grade.score100Label),
+                ].join(' · '),
+              ),
               trailing: TextButton(
                 key: Key('compare_${alt.item.barcode ?? alt.item.productName}'),
                 onPressed: () => _compare(alt.item),

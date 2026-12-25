@@ -2,6 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app/lookup_service.dart';
 import '../data/product_repository.dart';
+import 'about_screen.dart';
+import 'feedback_sheet.dart';
+import 'ai_settings_screen.dart';
 import 'app.dart';
 import 'format.dart';
 import 'label_flow.dart';
@@ -18,7 +21,7 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with RouteAware {
   final _barcode = TextEditingController();
   List<HistoryEntry> _history = const [];
   bool _busy = false;
@@ -27,14 +30,22 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route != null) routeObserver.subscribe(this, route);
     if (!_loaded) {
       _loaded = true;
       _refreshHistory();
     }
   }
 
+  /// Back on the home screen, however we got here (a screen may have been
+  /// replaced by another on the way, e.g. not found → label → result).
+  @override
+  void didPopNext() => _refreshHistory();
+
   @override
   void dispose() {
+    routeObserver.unsubscribe(this);
     _barcode.dispose();
     super.dispose();
   }
@@ -108,7 +119,36 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text(appTitle)),
+      appBar: AppBar(
+        title: const Text(appTitle),
+        actions: [
+          if (Services.of(context).ai != null)
+            IconButton(
+              key: const Key('aiSettingsAction'),
+              tooltip: 'AI explanations',
+              icon: const Icon(Icons.auto_awesome_outlined),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const AiSettingsScreen(),
+                ),
+              ),
+            ),
+          IconButton(
+            key: const Key('feedbackAction'),
+            tooltip: 'Send feedback',
+            icon: const Icon(Icons.feedback_outlined),
+            onPressed: () => showFeedbackSheet(context),
+          ),
+          IconButton(
+            key: const Key('aboutAction'),
+            tooltip: 'About',
+            icon: const Icon(Icons.info_outline),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const AboutScreen()),
+            ),
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -177,6 +217,12 @@ class _HomeScreenState extends State<HomeScreen> {
                     formatDate(entry.scannedAt),
                   ].join(' · '),
                 ),
+                trailing: entry.scoreLabel == null
+                    ? null
+                    : Text(
+                        outOf100(entry.scoreLabel)!,
+                        style: theme.textTheme.titleSmall,
+                      ),
                 onTap: () => _open(entry.product),
               ),
         ],

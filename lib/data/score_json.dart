@@ -8,6 +8,11 @@ Map<String, Object?> gradeResultToJson(GradeResult r) => {
   'grade_min': r.minGrade?.name,
   'grade_max': r.maxGrade?.name,
   'score': r.score,
+  'score_100': r.score100Value,
+  'score_100_range': ?switch (r.score100Range) {
+    (final lo, final hi) => [lo, hi],
+    null => null,
+  },
   'category': r.category.category.id,
   'category_source': r.category.source.name,
   'category_tag': r.category.matchedTag,
