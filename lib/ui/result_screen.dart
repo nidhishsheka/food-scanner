@@ -1,3 +1,4 @@
+import 'food_for_me.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../acquisition/off_contribution_fields.dart';
@@ -250,6 +251,7 @@ class _ResultScreenState extends State<ResultScreen> {
                     ),
             ),
           const SizedBox(height: 8),
+          PlanButton(product: _product),
           InsightsCard(insights: insights),
           AuditSection(report: audit),
           if (notes.isNotEmpty) ...[

@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
+import '../app/personal_fit.dart';
 import '../data/product_repository.dart';
 import '../data/plan_store.dart';
 import '../health/plan.dart';
@@ -43,7 +44,10 @@ class PlanScreen extends StatefulWidget {
 class _PlanScreenState extends State<PlanScreen> {
   Plan? data;
   Plan get plan => data!;
-  bool busy = false, failed = false;
+  bool busy = false, failed = false, checked = false, snack = false;
+  String? confirmed;
+  DateTime? snackStart;
+  double size = 30;
   Nutrient nutrient = Nutrient.sodium;
   Scope scope = Scope.daily;
   final amount = TextEditingController();
@@ -104,6 +108,8 @@ class _PlanScreenState extends State<PlanScreen> {
       if (!mounted) return;
       setState(() {
         data = next;
+        confirmed = null;
+        checked = false;
         if (erase) {
           profile.clear();
           avoid.clear();
@@ -188,6 +194,8 @@ class _PlanScreenState extends State<PlanScreen> {
                     const Text(
                       'Private on this device · Check against your clinician’s plan. Lab readings are for reference only. No diagnosis or guarantee of safety.',
                     ),
+                    if (widget.product != null)
+                      ...portion(CheckedFood(widget.product!, plan)),
                     heading('My plan'),
                     for (final r in plan.rules) ...[
                       remove(
@@ -271,6 +279,7 @@ class _PlanScreenState extends State<PlanScreen> {
                       decoration: const InputDecoration(
                         labelText: 'Avoid ingredients, comma separated',
                       ),
+                      onChanged: (_) => setState(() => checked = false),
                     ),
                     TextField(
                       controller: profile,
@@ -319,5 +328,121 @@ class _PlanScreenState extends State<PlanScreen> {
               ),
             ),
     );
+  }
+
+  List<Widget> portion(CheckedFood food) {
+    final now = DateTime.now();
+    final complete = confirmed == dayKey(now);
+    Fit check(CheckedFood f) => evaluate(
+      plan,
+      f.values,
+      size,
+      now,
+      complete: complete,
+      snack: snack,
+      snackStart: snackStart,
+      warnings: [
+        ...f.warnings,
+        if (avoid.text != plan.avoid) 'Save your edited exclusions first.',
+        if (f.needsReview && !checked)
+          'Review the actual pack for exclusions and traces.',
+      ],
+    );
+    final fit = check(food);
+    final unit = food.unit;
+    String show(double? x) => x == null ? 'unknown' : formatNumber(x);
+    return [
+      heading(food.product.displayName),
+      Text(
+        'Selected portion · ${size.toInt()} $unit',
+        style: Theme.of(context).textTheme.titleLarge,
+      ),
+      Slider(
+        min: 1,
+        max: 500,
+        divisions: 499,
+        value: size,
+        onChanged: (v) => setState(() => size = v.roundToDouble()),
+      ),
+      SwitchListTile(
+        contentPadding: EdgeInsets.zero,
+        value: snack,
+        title: const Text('Snack'),
+        subtitle: const Text('Snack limits apply only when selected.'),
+        onChanged: (v) => setState(() => snack = v),
+      ),
+      if (snack)
+        TextButton(
+          onPressed: () => setState(() => snackStart = DateTime.now()),
+          child: Text(
+            snackStart == null
+                ? 'Start new snack · otherwise counts today’s snacks'
+                : 'New snack started for this screen',
+          ),
+        ),
+      CheckboxListTile(
+        contentPadding: EdgeInsets.zero,
+        value: complete,
+        title: const Text('Today’s diary is complete so far'),
+        onChanged: (v) => setState(
+          () => confirmed = v == true ? dayKey(DateTime.now()) : null,
+        ),
+      ),
+      if (food.needsReview)
+        CheckboxListTile(
+          contentPadding: EdgeInsets.zero,
+          value: checked,
+          title: const Text('I checked the pack for all exclusions and traces'),
+          onChanged: (v) => setState(() => checked = v!),
+        ),
+      Card(
+        color: Theme.of(context).colorScheme.secondaryContainer,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(fit.verdict, style: Theme.of(context).textTheme.titleMedium),
+              for (final w in fit.blockers) Text(w),
+              if (fit.blockers.isEmpty &&
+                  fit.caps.isNotEmpty &&
+                  fit.pressure.isFinite)
+                Text(
+                  'Largest share of a remaining limit: ${formatNumber(100 * fit.pressure)}%',
+                ),
+              if (fit.ceiling != null)
+                Text(
+                  'Whole-unit ceiling: ${fit.ceiling!.floor()} $unit · limited by ${fit.limiting.map((n) => n.label).join(", ")}. This uses the remaining budget, with no reserve for later meals.',
+                ),
+              if (fit.blockers.isEmpty && fit.ceiling == null)
+                const Text('No finite ceiling from these rules.'),
+            ],
+          ),
+        ),
+      ),
+      for (final b in fit.rows)
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text([b.rule.toString()].join('\n')),
+          subtitle: Text(
+            'Used ${show(b.used)} · remaining ${show(b.remaining)} · portion ${show(b.portion)} ${b.rule.nutrient.unit}',
+          ),
+        ),
+      FilledButton(
+        onPressed: food.values.isEmpty || food.warnings.isNotEmpty
+            ? null
+            : () => change(
+                (p) => p.meals.add(
+                  Meal(
+                    DateTime.now(),
+                    '${food.product.displayName} · ${size.toInt()} $unit${snack ? " · snack" : ""}',
+                    food.portion(size),
+                    snack: snack,
+                  ),
+                ),
+              ),
+        child: const Text('Log actual intake'),
+      ),
+    ];
   }
 }

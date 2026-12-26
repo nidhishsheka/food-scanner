@@ -1,5 +1,7 @@
 # Changelog
 
+## 0.13.0 — Calculate portion ceilings and check exclusions
+
 ## 0.12.0 — Log daily nutrient totals and snack entries
 
 ## 0.11.0 — Store personal profiles, allergies and dietary rules
