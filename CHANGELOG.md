@@ -1,5 +1,7 @@
 # Changelog
 
+## 0.14.0 — Review clinician instructions from photos, PDFs or text
+
 ## 0.13.0 — Calculate portion ceilings and check exclusions
 
 ## 0.12.0 — Log daily nutrient totals and snack entries

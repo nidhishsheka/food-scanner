@@ -7,6 +7,7 @@ import '../health/plan.dart';
 import '../ingredients/allergens.dart';
 import '../nutrition/explain.dart' show formatNumber;
 import '../nutrition/nutrient.dart';
+import 'document_review.dart';
 import 'manual_meal.dart';
 import 'services.dart';
 
@@ -153,6 +154,34 @@ class _PlanScreenState extends State<PlanScreen> {
     if (yes == true && mounted) await change((_) {}, erase: true);
   }
 
+  Future<void> review(bool labs) async {
+    if (avoid.text != plan.avoid) {
+      notice('Save your exclusions before importing.');
+      return;
+    }
+    final draft = Plan.read(
+      jsonDecode(jsonEncode(plan)) as Map<String, dynamic>,
+    );
+    final save = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => DocumentReview(plan: draft, labs: labs),
+      ),
+    );
+    if (save == true && mounted) {
+      await change((p) {
+        p.rules
+          ..clear()
+          ..addAll(draft.rules);
+        p.labs
+          ..clear()
+          ..addAll(draft.labs);
+        p.avoid = draft.avoid;
+        avoid.text = p.avoid;
+      });
+    }
+  }
+
   Widget heading(String s) => Padding(
     padding: const EdgeInsets.only(top: 20, bottom: 8),
     child: Text(s, style: Theme.of(context).textTheme.titleMedium),
@@ -252,6 +281,10 @@ class _PlanScreenState extends State<PlanScreen> {
                         amount.clear();
                       },
                       child: const Text('Add confirmed rule'),
+                    ),
+                    OutlinedButton(
+                      onPressed: () => review(false),
+                      child: const Text('Read clinician instructions'),
                     ),
                     heading('Allergies and exclusions'),
                     const Text(

@@ -2,7 +2,7 @@ name: food_scanner
 description: "Scan packaged food, see what's in it, and understand why it scores the way it does."
 publish_to: 'none'
 
-version: 0.13.0+15
+version: 0.14.0+16
 
 environment:
   sdk: ^3.8.0
@@ -15,6 +15,9 @@ dependencies:
   google_mlkit_text_recognition: ^1.0.3
   http: ^1.2.0
   image_picker: ^1.2.0
+  file_selector: ^1.0.3
+  pdfx: ^2.9.2
+  path_provider: ^2.1.5
   mobile_scanner: ^7.0.0
   path: ^1.9.0
   share_plus: '>=11.0.0 <14.0.0'

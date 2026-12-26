@@ -4,7 +4,7 @@ Scan a packaged food product. See what's in it, how it scores, and **why**.
 
 Built India-first: most Indian packaged foods aren't in any open database yet, so photographing the label is a core feature, not a fallback.
 
-> **Development milestone 0.13.0** — Calculate portion ceilings and check exclusions.
+> **Development milestone 0.14.0** — Review clinician instructions from photos, PDFs or text.
 
 ## What it does
 
