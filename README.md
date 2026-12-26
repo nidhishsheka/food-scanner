@@ -4,7 +4,7 @@ Scan a packaged food product. See what's in it, how it scores, and **why**.
 
 Built India-first: most Indian packaged foods aren't in any open database yet, so photographing the label is a core feature, not a fallback.
 
-> **Development milestone 0.11.0** — Store personal profiles, allergies and dietary rules.
+> **Development milestone 0.12.0** — Log daily nutrient totals and snack entries.
 
 ## What it does
 

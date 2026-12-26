@@ -4,7 +4,9 @@ import '../data/product_repository.dart';
 import '../data/plan_store.dart';
 import '../health/plan.dart';
 import '../ingredients/allergens.dart';
+import '../nutrition/explain.dart' show formatNumber;
 import '../nutrition/nutrient.dart';
+import 'manual_meal.dart';
 import 'services.dart';
 
 class PlanButton extends StatelessWidget {
@@ -19,7 +21,7 @@ class PlanButton extends StatelessWidget {
         title: const Text('Food for me'),
         subtitle: Text(
           product == null
-              ? 'My dietary plan'
+              ? 'My plan and food diary'
               : 'Check a portion against my plan',
         ),
         trailing: const Icon(Icons.chevron_right),
@@ -287,6 +289,27 @@ class _PlanScreenState extends State<PlanScreen> {
                       }),
                       child: const Text('Save profile and exclusions'),
                     ),
+                    heading('Food diary'),
+                    if (plan.rules.isNotEmpty)
+                      OutlinedButton(
+                        onPressed: () async {
+                          final meal = await enterTotals(context, plan);
+                          if (meal != null && mounted) {
+                            await change((p) => p.meals.add(meal));
+                          }
+                        },
+                        child: const Text('Log a meal or earlier intake'),
+                      ),
+                    const Text(
+                      'Open a product to log it. Include earlier meals and drinks.',
+                    ),
+                    for (final m in plan.meals.reversed)
+                      remove(
+                        '${dayKey(m.time)} · ${m.name}\n${m.values.entries.map((e) => "${e.key.label} ${formatNumber(e.value)} ${e.key.unit}").join(" · ")}',
+                        () => change(
+                          (p) => p.meals.removeAt(plan.meals.indexOf(m)),
+                        ),
+                      ),
                     TextButton(
                       onPressed: erase,
                       child: const Text('Delete all private data'),
