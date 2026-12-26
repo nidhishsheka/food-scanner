@@ -11,7 +11,7 @@ import '../nutrition/nutrition_facts.dart';
 import '../nutrition/validation.dart';
 import 'claims.dart';
 
-const auditVersion = 'audit-0.1';
+const auditVersion = 'audit-1.0';
 
 enum AuditKind {
   /// The label's numbers don't agree with each other.
@@ -210,10 +210,77 @@ AuditItem _checkClaim(
   IngredientAnalysis? ingredients, {
   bool oilOrFat = false,
 }) {
+  AuditItem context(String detail, {bool supported = false}) => AuditItem(
+    id: claim.id,
+    kind: supported ? AuditKind.claimMet : AuditKind.cantCheck,
+    title: '${claim.label} · ${supported ? "listed" : "needs context"}',
+    detail: detail,
+    reference: 'Packaging and ingredient declarations only',
+  );
+  final term = switch (claim) {
+    Claim.whole => r'whole[ -]?wheat',
+    Claim.honey => r'\bhoney\b',
+    Claim.almond => r'\balmonds?\b',
+    _ => null,
+  };
+  if (term != null) {
+    final match = ingredients?.ingredients
+        .where(
+          (i) =>
+              RegExp(term, caseSensitive: false).hasMatch(i.name) &&
+              !RegExp(r'flavou?r', caseSensitive: false).hasMatch(i.text),
+        )
+        .firstOrNull;
+    if (match == null) {
+      return context(
+        'No clear top-level match. Check the full ingredient list.',
+      );
+    }
+    return context(
+      'Declared: ${match.text}. First ingredient: ${ingredients!.ingredients.first.text}. Presence alone says nothing about nutritional quality.',
+      supported: true,
+    );
+  }
+  switch (claim) {
+    case Claim.refined:
+      return context(
+        'Refined and added sugars are different claims. Sweetening ingredients detected: ${ingredients == null || ingredients.sugarNames.isEmpty ? "none identified" : ingredients.sugarNames.join(", ")}. Processing cannot be verified.',
+      );
+    case Claim.comparative:
+      return context(
+        'Compare equal quantities with the named original product. A reduction does not establish low sugar.',
+      );
+    case Claim.wellness:
+      return context(
+        'The ingredient list alone cannot establish this benefit. Check the nutrition panel and specific evidence.',
+      );
+    case Claim.evidence:
+      return context(
+        'Check the study, tested dose and population. These cannot be verified from the ingredient list.',
+      );
+    case Claim.cholesterol:
+      return context(
+        'Cholesterol data unavailable. Check saturated fat separately.',
+      );
+    default:
+      break;
+  }
   if (claim == Claim.noAddedSugar) {
     final sugars = ingredients?.sugarNames ?? const <String>[];
     final added = f[Nutrient.addedSugars];
-    if (sugars.isNotEmpty) {
+    if (sugars.isNotEmpty &&
+        sugars.every(
+          (s) => ['maltodextrin', 'malt extract'].contains(s.toLowerCase()),
+        ) &&
+        (added ?? 0) == 0) {
+      return context(
+        'Check the purpose and composition of ${sugars.join(", ")} with the manufacturer.',
+      );
+    }
+    if (sugars.isNotEmpty &&
+        sugars.any(
+          (s) => !['maltodextrin', 'malt extract'].contains(s.toLowerCase()),
+        )) {
       return AuditItem(
         id: claim.id,
         kind: AuditKind.claimNotMet,
@@ -222,7 +289,7 @@ AuditItem _checkClaim(
         reference: AuditReference.nonAddition,
       );
     }
-    if (added != null && added > 0.5) {
+    if (added != null && added > 0) {
       return AuditItem(
         id: claim.id,
         kind: AuditKind.claimNotMet,
@@ -243,8 +310,9 @@ AuditItem _checkClaim(
     return AuditItem(
       id: claim.id,
       kind: AuditKind.claimMet,
-      title: '"${claim.label}": no sugar in the ingredients',
-      detail: 'No sugar, jaggery, honey, syrup or similar is listed.',
+      title: '"${claim.label}": no obvious added sugar found',
+      detail:
+          'This ingredient screen cannot verify processing or every sugar substitute.',
       reference: AuditReference.nonAddition,
     );
   }
@@ -252,6 +320,19 @@ AuditItem _checkClaim(
   final c = _conditions[claim]!;
   final liquid = f.isLiquid;
   final value = f[c.nutrient];
+  if (f.values[c.nutrient]?.isUnverifiedExtraction == true ||
+      invalidNutrients(validate(f)).contains(c.nutrient)) {
+    return context('Check the nutrition value against the pack.');
+  }
+  if (!c.isMax &&
+      value != null &&
+      value < (liquid ? c.liquid! : c.solid!) &&
+      c.per100kcal != null &&
+      f[Nutrient.energyKcal] == null) {
+    return context(
+      'Energy is needed to check the alternative per-calorie threshold.',
+    );
+  }
   final basis = liquid ? '100 ml' : '100 g';
   if (value == null) {
     return AuditItem(

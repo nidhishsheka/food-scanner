@@ -461,6 +461,25 @@ class _LabelEntryScreenState extends State<LabelEntryScreen> {
                 label: const Text('Read name, brand and claims from the front'),
               ),
             ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: PopupMenuButton<Claim>(
+              tooltip: 'Select a claim',
+              onSelected: (c) => setState(
+                () => _draft = _draft.copyWith(
+                  claims: {..._draft.claims, c.id}.toList(),
+                ),
+              ),
+              itemBuilder: (_) => [
+                for (final c in Claim.values)
+                  PopupMenuItem(value: c, child: Text(c.label)),
+              ],
+              child: const Padding(
+                padding: EdgeInsets.symmetric(vertical: 12),
+                child: Text('+ Add a front-of-pack claim'),
+              ),
+            ),
+          ),
           if (_draft.claims.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),

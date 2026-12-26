@@ -4,7 +4,7 @@ Scan a packaged food product. See what's in it, how it scores, and **why**.
 
 Built India-first: most Indian packaged foods aren't in any open database yet, so photographing the label is a core feature, not a fallback.
 
-> **Development milestone 0.8.1** — Test four Indian beverage label transcriptions.
+> **Development milestone 0.9.0** — Expand marketing claim checks and manual claim selection.
 
 ## What it does
 

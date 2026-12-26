@@ -1,6 +1,6 @@
 # Label check
 
-Version `audit-0.1`. Code: `lib/audit/`. Decision 020.
+Version `audit-1.0`. Code: `lib/audit/`. Decision 020.
 
 The result screen's **Label check** answers two questions: do the label's numbers agree with each other, and do the claims printed on the pack meet the FSSAI conditions for them? It flags things to check on the pack. A flag can come from label rounding, a printing error or a reading mistake; it is never presented as proof that the maker did anything wrong.
 
@@ -55,3 +55,7 @@ A claim whose nutrient isn't on the label is shown as "can't check", not as a fl
 ## 4. As a misread detector
 
 On the label check screen the same consistency checks catch reading mistakes before saving. The benchmark measures how many misread labels they catch and how often they flag correct ones (`scripts/evaluate_benchmark.dart`, "Label check as a misread detector").
+
+## Additional context in 1.0
+
+A no-refined-sugar claim is distinct from no-added-sugar. The latter checks declared added sugar above zero and ingredient evidence. Maltodextrin or malt extract alone leaves the claim unresolved. Ingredient presence checks quote top-level declarations. Comparative, broad health, cholesterol and research claims request additional evidence. Sweetener sums refer only to explicitly quantified top-level ingredient weights. They do not measure sugar grams. Flags are screening results subject to manual review.

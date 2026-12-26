@@ -1,5 +1,7 @@
 # Changelog
 
+## 0.9.0 — Expand marketing claim checks and manual claim selection
+
 ## 0.8.1 — Test four Indian beverage label transcriptions
 
 ## 0.8.0 — Benchmark and label check

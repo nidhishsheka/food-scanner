@@ -25,7 +25,12 @@ class AuditSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SectionTitle('Label check'),
-        if (report.clean)
+        if (report.items.isNotEmpty)
+          Text(
+            '${report.items.where((i) => i.kind == AuditKind.claimMet).length} supported · ${report.items.where((i) => i.kind == AuditKind.claimNotMet).length} flagged claims · ${report.items.where((i) => i.kind == AuditKind.cantCheck).length} unresolved',
+          ),
+        if (report.clean &&
+            report.items.every((i) => i.kind != AuditKind.cantCheck))
           ListTile(
             key: const Key('auditClean'),
             contentPadding: EdgeInsets.zero,

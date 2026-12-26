@@ -4,6 +4,14 @@
 /// FSSAI Advertising and Claims Regulations 2018, Schedule I, plus the
 /// non-addition of sugars (regulation 6).
 enum Claim {
+  refined('no_refined', 'No refined sugar'),
+  whole('whole_wheat', 'Made with whole wheat'),
+  honey('real_honey', 'Made with honey'),
+  almond('almonds', 'Made with almonds'),
+  comparative('less_sugar', 'Reduced sugar'),
+  wellness('wellness', 'Health or wellness message'),
+  evidence('clinical', 'Clinical evidence claim'),
+  cholesterol('cholesterol_free', 'Cholesterol free'),
   sugarFree('sugar_free', 'Sugar free'),
   lowSugar('low_sugar', 'Low sugar'),
   noAddedSugar('no_added_sugar', 'No added sugar'),
@@ -33,13 +41,38 @@ enum Claim {
 /// Wordings that make each claim. Longer phrases are matched first, and
 /// matched text is removed, so "trans fat free" isn't also "fat free".
 const _phrases = <Claim, List<String>>{
+  Claim.refined: [
+    'no refined sugar added',
+    'no refined sugar',
+    'refined sugar free',
+  ],
+  Claim.whole: [
+    'made with whole wheat',
+    'made with wholewheat',
+    'made from whole wheat',
+  ],
+  Claim.honey: ['made with real honey', 'made with honey'],
+  Claim.almond: ['made with almonds', 'made with real almonds'],
+  Claim.comparative: ['less sugar', 'reduced sugar', 'lower sugar'],
+  Claim.wellness: [
+    'healthy snacking',
+    'guilt free',
+    'boosts immunity',
+    'immunity boosting',
+    'all natural',
+  ],
+  Claim.evidence: ['clinically proven', 'scientifically proven'],
+  Claim.cholesterol: [
+    'cholesterol free',
+    'zero cholesterol',
+    '0 percent cholesterol',
+  ],
   Claim.noAddedSugar: [
     'no added sugars',
     'no added sugar',
     'no sugar added',
     'without added sugar',
     'zero added sugar',
-    'no refined sugar added',
   ],
   Claim.sugarFree: [
     'sugar free',
