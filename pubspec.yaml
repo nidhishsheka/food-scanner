@@ -2,7 +2,7 @@ name: food_scanner
 description: "Scan packaged food, see what's in it, and understand why it scores the way it does."
 publish_to: 'none'
 
-version: 0.14.0+16
+version: 0.15.0+17
 
 environment:
   sdk: ^3.8.0

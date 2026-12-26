@@ -231,6 +231,34 @@ class _PlanScreenState extends State<PlanScreen> {
                         r.toString(),
                         () => change((p) => p.removeRule(r)),
                       ),
+                      if (plan.labs.isNotEmpty)
+                        DropdownButton<String>(
+                          isExpanded: true,
+                          hint: const Text('Link a relevant report (optional)'),
+                          value: plan.contextByRule[r.id],
+                          items: [
+                            const DropdownMenuItem(
+                              value: '',
+                              child: Text('Unlink report'),
+                            ),
+                            for (final lab in plan.labs.toSet())
+                              DropdownMenuItem(
+                                value: lab,
+                                child: Text(
+                                  lab.replaceAll('\n', ' · '),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                          ],
+                          onChanged: (lab) => change((p) {
+                            if (lab == null || lab.isEmpty) {
+                              p.contextByRule.remove(r.id);
+                            } else {
+                              p.contextByRule[r.id] = lab;
+                            }
+                          }),
+                        ),
                     ],
                     DropdownButton<Nutrient>(
                       isExpanded: true,
@@ -331,6 +359,13 @@ class _PlanScreenState extends State<PlanScreen> {
                       }),
                       child: const Text('Save profile and exclusions'),
                     ),
+                    heading('Lab history'),
+                    OutlinedButton(
+                      onPressed: () => review(true),
+                      child: const Text('Add blood report'),
+                    ),
+                    for (final entry in plan.labs.reversed)
+                      remove(entry, () => change((p) => p.removeLab(entry))),
                     heading('Food diary'),
                     if (plan.rules.isNotEmpty)
                       OutlinedButton(
@@ -456,7 +491,13 @@ class _PlanScreenState extends State<PlanScreen> {
       for (final b in fit.rows)
         ListTile(
           contentPadding: EdgeInsets.zero,
-          title: Text([b.rule.toString()].join('\n')),
+          title: Text(
+            [
+              b.rule.toString(),
+              if (plan.contextByRule.containsKey(b.rule.id))
+                'Linked by you · ${plan.contextByRule[b.rule.id]}',
+            ].join('\n'),
+          ),
           subtitle: Text(
             'Used ${show(b.used)} · remaining ${show(b.remaining)} · portion ${show(b.portion)} ${b.rule.nutrient.unit}',
           ),
