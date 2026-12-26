@@ -1,3 +1,4 @@
+import '../data/plan_store.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../acquisition/label_scanner.dart';
@@ -18,6 +19,7 @@ class AppServices {
     this.contributor,
     this.ai,
     this.benchmark,
+    this.planStore,
     this.appVersion = '0.0.0',
   });
 
@@ -38,6 +40,7 @@ class AppServices {
 
   /// Benchmark capture; null where photos can't be stored (web).
   final BenchmarkStore? benchmark;
+  final PlanStore? planStore;
 
   final String appVersion;
 }

@@ -7,6 +7,7 @@ import 'acquisition/off_contributor.dart';
 import 'app/alternatives_service.dart';
 import 'app/lookup_service.dart';
 import 'data/file_benchmark_store.dart';
+import 'data/plan_store.dart';
 import 'data/memory_product_repository.dart';
 import 'data/product_repository.dart';
 import 'data/secure_ai_settings_store.dart';
@@ -15,7 +16,7 @@ import 'ui/ai_controller.dart';
 import 'ui/app.dart';
 import 'ui/services.dart';
 
-const appVersion = '0.10.0';
+const appVersion = '0.11.0';
 
 /// ML Kit text recognition runs on Android and iOS only.
 bool get _canReadLabels =>
@@ -49,6 +50,7 @@ Future<void> main() async {
         ),
         ai: ai,
         benchmark: benchmark,
+        planStore: _canReadLabels ? PrivatePlanStore() : SessionPlanStore(),
         appVersion: appVersion,
       ),
     ),

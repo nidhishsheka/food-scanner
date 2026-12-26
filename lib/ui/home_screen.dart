@@ -1,3 +1,4 @@
+import 'food_for_me.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app/lookup_service.dart';
@@ -198,6 +199,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
               child: LinearProgressIndicator(),
             ),
           const SizedBox(height: 32),
+          const PlanButton(),
           Text('Recent', style: theme.textTheme.titleMedium),
           const SizedBox(height: 8),
           if (_history.isEmpty)

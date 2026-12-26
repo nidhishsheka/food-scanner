@@ -14,6 +14,7 @@ const pureModules = [
   'compare',
   'ai',
   'audit',
+  'health',
 ];
 
 const forbiddenImports = [
