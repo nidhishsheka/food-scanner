@@ -16,7 +16,7 @@ import 'ui/ai_controller.dart';
 import 'ui/app.dart';
 import 'ui/services.dart';
 
-const appVersion = '0.17.0';
+const appVersion = '1.0.0';
 
 /// ML Kit text recognition runs on Android and iOS only.
 bool get _canReadLabels =>

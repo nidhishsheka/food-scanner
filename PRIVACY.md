@@ -2,6 +2,12 @@
 
 Food Scanner has no account, no ads, no analytics of its own and no server of its own.
 
+## Food for me
+
+Mobile stores saved profile notes, exclusions, dietary instructions, selected lab readings, links and diary entries separately in platform secure storage. Use **Delete all private data** inside Food for me before giving away a phone. Deleting an app may leave keychain entries. Android backup is disabled in the manifest. Files you select remain wherever you obtained them. Pickers and operating systems may cache temporary copies. The app attempts to remove its temporary rendered pages after reading. Avoid entering personal information into product names, feedback, public labels or questions sent to AI.
+
+The plan is never supplied automatically to the product AI, benchmark, feedback or Open Food Facts. The web preview only retains a plan in memory during the current session. Use fictional records for testing.
+
 ## Stays on your phone
 
 - Your scan history, products you entered, categories you changed and corrections to label readings (SQLite database in the app's storage; deleted when you uninstall).

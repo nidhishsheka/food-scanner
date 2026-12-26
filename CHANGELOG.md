@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0+10 — Release candidate
+
+- Added evidence and context for front-of-pack claims, declared sweetener mass and serving comparisons.
+- Added confirmed dietary rules, secure mobile storage, local report review, diary, limits, sensitivity testing and personalised alternatives.
+- Added plan, document, widget and published-panel regression tests. See [validation status](docs/FOOD_FOR_ME.md).
+
 ## 0.17.0 — Stress-test portion limits with adjustable nutrient margins
 
 ## 0.16.0 — Rank same-category alternatives from local history

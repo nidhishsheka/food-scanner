@@ -4,9 +4,12 @@ Scan a packaged food product. See what's in it, how it scores, and **why**.
 
 Built India-first: most Indian packaged foods aren't in any open database yet, so photographing the label is a core feature, not a fallback.
 
-> **Development milestone 0.17.0** — Stress-test portion limits with adjustable nutrient margins.
+> **1.0.0+10 · release candidate** — [Try the plan, report, diary and portion flow](docs/FOOD_FOR_ME.md). Clinical review, device testing and a photographic benchmark remain open.
 
 ## What it does
+
+- **Food for me** stores confirmed dietary rules, optional report links, allergies and a food diary. Check portion ceilings, sensitivity and similar products from scan history. Mobile has document import. Browser preview uses session memory.
+- **Behind the packaging** compares serving and packet amounts, shows declared sweetener percentages and separates unresolved claims from contradictions.
 
 - **Scan a barcode** (or type it). Product data comes from Open Food Facts.
 - **A score out of 100 and a grade.** Nutri-Score 2023 (A–E), computed on the phone, also shown on a 0–100 scale (A 80–100 … E 0–19), with the nutrients that moved it. Missing data gives a range, not a guess.
