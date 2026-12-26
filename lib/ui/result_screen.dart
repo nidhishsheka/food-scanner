@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../acquisition/off_contribution_fields.dart';
 import '../ai/facts_sheet.dart';
 import '../audit/claims.dart';
+import '../audit/context.dart';
 import '../audit/label_audit.dart';
 import '../ai/prompts.dart' show promptVersion;
 import '../data/product_repository.dart';
@@ -127,6 +128,7 @@ class _ResultScreenState extends State<ResultScreen> {
       packSize: o.packSize,
       packUnit: o.packUnit,
     );
+    final notes = packagingContext(analysis, facts, o.packSize, o.packUnit);
     final audit = auditLabel(
       facts: facts,
       issues: result.issues,
@@ -250,6 +252,14 @@ class _ResultScreenState extends State<ResultScreen> {
           const SizedBox(height: 8),
           InsightsCard(insights: insights),
           AuditSection(report: audit),
+          if (notes.isNotEmpty) ...[
+            const SectionTitle('Behind the packaging'),
+            for (final note in notes)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(note),
+              ),
+          ],
           if (services.ai != null)
             ListenableBuilder(
               listenable: services.ai!,

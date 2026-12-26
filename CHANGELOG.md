@@ -1,5 +1,7 @@
 # Changelog
 
+## 0.10.0 — Explain sweetener amounts and serving sizes
+
 ## 0.9.0 — Expand marketing claim checks and manual claim selection
 
 ## 0.8.1 — Test four Indian beverage label transcriptions

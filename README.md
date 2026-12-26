@@ -4,7 +4,7 @@ Scan a packaged food product. See what's in it, how it scores, and **why**.
 
 Built India-first: most Indian packaged foods aren't in any open database yet, so photographing the label is a core feature, not a fallback.
 
-> **Development milestone 0.9.0** — Expand marketing claim checks and manual claim selection.
+> **Development milestone 0.10.0** — Explain sweetener amounts and serving sizes.
 
 ## What it does
 
