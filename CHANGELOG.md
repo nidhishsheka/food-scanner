@@ -1,5 +1,7 @@
 # Changelog
 
+## 0.17.0 — Stress-test portion limits with adjustable nutrient margins
+
 ## 0.16.0 — Rank same-category alternatives from local history
 
 ## 0.15.0 — Record blood reports and link readings to confirmed rules

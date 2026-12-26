@@ -23,7 +23,7 @@ class PlanButton extends StatelessWidget {
         title: const Text('Food for me'),
         subtitle: Text(
           product == null
-              ? 'My plan and food diary'
+              ? 'My plan, reports and food diary'
               : 'Check a portion against my plan',
         ),
         trailing: const Icon(Icons.chevron_right),
@@ -50,7 +50,7 @@ class _PlanScreenState extends State<PlanScreen> {
   DateTime? snackStart;
   List<HistoryEntry> history = [];
   final checkedHistory = <int, CheckedFood>{};
-  double size = 30;
+  double size = 30, margin = 0;
   Nutrient nutrient = Nutrient.sodium;
   Scope scope = Scope.daily;
   final amount = TextEditingController();
@@ -416,6 +416,7 @@ class _PlanScreenState extends State<PlanScreen> {
       complete: complete,
       snack: snack,
       snackStart: snackStart,
+      margin: margin,
       warnings: [
         ...f.warnings,
         if (avoid.text != plan.avoid) 'Save your edited exclusions first.',
@@ -471,6 +472,19 @@ class _PlanScreenState extends State<PlanScreen> {
           title: const Text('I checked the pack for all exclusions and traces'),
           onChanged: (v) => setState(() => checked = v!),
         ),
+      Text(
+        'Sensitivity test · upper-limit values +${(margin * 100).round()}% for this portion only',
+      ),
+      Slider(
+        value: margin,
+        min: 0,
+        max: 0.5,
+        divisions: 10,
+        onChanged: (v) => setState(() => margin = v),
+      ),
+      const Text(
+        'A hypothetical increase, not a measured error rate. Diary entries use label amounts.',
+      ),
       Card(
         color: Theme.of(context).colorScheme.secondaryContainer,
         child: Padding(

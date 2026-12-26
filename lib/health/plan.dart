@@ -149,6 +149,7 @@ class Fit {
 }
 
 /// All entries in the selected snack count together. Targets never impose caps.
+/// Margin is a user-specified sensitivity scenario, not a confidence interval.
 Fit evaluate(
   Plan plan,
   Amounts per100,
@@ -157,9 +158,10 @@ Fit evaluate(
   required bool complete,
   bool snack = false,
   DateTime? snackStart,
+  double margin = 0,
   List<String> warnings = const [],
 }) {
-  if (!size.isFinite || size <= 0) {
+  if (!size.isFinite || size <= 0 || !margin.isFinite || margin < 0) {
     throw ArgumentError();
   }
   final blockers = [...warnings];
@@ -187,7 +189,9 @@ Fit evaluate(
     }
     final value = per100[n];
     final valid = value != null && value.isFinite && value >= 0;
-    final upper = valid ? value : null;
+    final upper = valid
+        ? value * (r.scope == Scope.target ? 1 : 1 + margin)
+        : null;
     final b = Budget(r, used, upper == null ? null : upper * size / 100);
     rows.add(b);
     if (r.scope == Scope.target) continue;
