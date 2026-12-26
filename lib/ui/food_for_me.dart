@@ -48,6 +48,8 @@ class _PlanScreenState extends State<PlanScreen> {
   bool busy = false, failed = false, checked = false, snack = false;
   String? confirmed;
   DateTime? snackStart;
+  List<HistoryEntry> history = [];
+  final checkedHistory = <int, CheckedFood>{};
   double size = 30;
   Nutrient nutrient = Nutrient.sodium;
   Scope scope = Scope.daily;
@@ -74,11 +76,15 @@ class _PlanScreenState extends State<PlanScreen> {
     final s = Services.of(context);
     try {
       final p = await s.planStore!.load();
+      final h = widget.product == null
+          ? <HistoryEntry>[]
+          : await s.repository.history(limit: 500);
       if (!mounted) return;
       profile.text = p.profile;
       avoid.text = p.avoid;
       setState(() {
         data = p;
+        history = h;
         failed = false;
       });
     } catch (_) {
@@ -108,6 +114,7 @@ class _PlanScreenState extends State<PlanScreen> {
       }
       if (!mounted) return;
       setState(() {
+        checkedHistory.clear();
         data = next;
         confirmed = null;
         checked = false;
@@ -417,6 +424,7 @@ class _PlanScreenState extends State<PlanScreen> {
       ],
     );
     final fit = check(food);
+    final options = swaps(food, plan, history, check, cache: checkedHistory);
     final unit = food.unit;
     String show(double? x) => x == null ? 'unknown' : formatNumber(x);
     return [
@@ -517,6 +525,18 @@ class _PlanScreenState extends State<PlanScreen> {
               ),
         child: const Text('Log actual intake'),
       ),
+      heading('Other scans · same portion'),
+      if (options.isEmpty)
+        const Text(
+          'No lower-use match. Needs a shared category, complete limits and no allergy or exclusion filters.',
+        ),
+      for (final pair in options)
+        ListTile(
+          title: Text(pair.$1.product.displayName),
+          subtitle: Text(
+            'Largest share of any remaining limit: ${formatNumber(pair.$2.pressure * 100)}% · ${pair.$2.verdict}',
+          ),
+        ),
     ];
   }
 }

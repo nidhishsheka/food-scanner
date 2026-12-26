@@ -4,6 +4,7 @@ import '../nutrition/normalize.dart';
 import '../nutrition/validation.dart';
 import '../nutrition/nutrient.dart';
 import '../data/product_repository.dart';
+import '../compare/compare.dart';
 
 class CheckedFood {
   CheckedFood(this.product, Plan plan) {
@@ -58,4 +59,37 @@ class CheckedFood {
   Amounts portion(double size) => {
     for (final e in values.entries) e.key: e.value * size / 100,
   };
+}
+
+List<(CheckedFood, Fit)> swaps(
+  CheckedFood base,
+  Plan plan,
+  List<HistoryEntry> history,
+  Fit Function(CheckedFood) check, {
+  Map<int, CheckedFood>? cache,
+}) {
+  final tag = mostSpecificCategory(base.product.observation.categoriesTags);
+  if (tag == null || base.needsReview) return [];
+  final current = check(base);
+  if (current.blockers.isNotEmpty || current.caps.isEmpty) return [];
+  final result = <(CheckedFood, Fit)>[];
+  for (final e in history) {
+    final p = e.product;
+    if (p.productId == base.product.productId ||
+        !p.observation.categoriesTags.contains(tag)) {
+      continue;
+    }
+    final food =
+        cache?.putIfAbsent(p.observationId, () => CheckedFood(p, plan)) ??
+        CheckedFood(p, plan);
+    if (food.unit != base.unit) continue;
+    final fit = check(food);
+    if (fit.blockers.isEmpty &&
+        fit.pressure <= 1 &&
+        fit.pressure < current.pressure) {
+      result.add((food, fit));
+    }
+  }
+  result.sort((a, b) => a.$2.pressure.compareTo(b.$2.pressure));
+  return result.take(3).toList();
 }
