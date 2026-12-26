@@ -4,7 +4,7 @@ Scan a packaged food product. See what's in it, how it scores, and **why**.
 
 Built India-first: most Indian packaged foods aren't in any open database yet, so photographing the label is a core feature, not a fallback.
 
-> **Status:** 0.8.0, in testing with real users (Android APK). Next: the IPFB-100 benchmark, measuring label reading, grades and the label check on 100 real Indian products (`dataset/README.md`), and choosing a final name.
+> **Development milestone 0.8.1** — Test four Indian beverage label transcriptions.
 
 ## What it does
 

@@ -1,5 +1,7 @@
 # Changelog
 
+## 0.8.1 — Test four Indian beverage label transcriptions
+
 ## 0.8.0 — Benchmark and label check
 
 - **Label check** on every result (docs/LABEL_AUDIT_SPEC.md, decision 020):
